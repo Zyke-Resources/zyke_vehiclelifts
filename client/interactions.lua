@@ -32,7 +32,7 @@ end
 
 ---@return boolean offered
 local function canOfferInteract()
-    if (IsWorkingLift() or IsNuiFocused()) then return false end
+    if (IsWorkingLift()) then return false end
 
     local ped = PlayerPedId()
 
