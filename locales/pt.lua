@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Remover elevadores",
     ["control:modePlace"] = "Colocar elevadores",
 
-    ["keybind:liftInteract"] = "Usar um elevador de carros",
 
     ["title:workLift"] = "Elevador de carros",
     ["title:setArms"] = "Braços do elevador",

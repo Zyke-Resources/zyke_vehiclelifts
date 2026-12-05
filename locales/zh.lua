@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "移除模式",
     ["control:modePlace"] = "放置模式",
 
-    ["keybind:liftInteract"] = "使用汽车举升机",
 
     ["title:workLift"] = "汽车举升机",
     ["title:setArms"] = "举升机托臂",

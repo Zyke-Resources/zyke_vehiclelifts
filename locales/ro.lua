@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Scoate elevatoare",
     ["control:modePlace"] = "Pune elevatoare",
 
-    ["keybind:liftInteract"] = "Folosește un elevator auto",
 
     ["title:workLift"] = "Elevator auto",
     ["title:setArms"] = "Brațele elevatorului",

@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "إزالة المصاعد",
     ["control:modePlace"] = "وضع المصاعد",
 
-    ["keybind:liftInteract"] = "استخدام مصعد السيارات",
 
     ["title:workLift"] = "مصعد السيارات",
     ["title:setArms"] = "أذرع المصعد",

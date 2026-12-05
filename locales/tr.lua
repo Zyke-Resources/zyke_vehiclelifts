@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Kaldırma moduna geç",
     ["control:modePlace"] = "Yerleştirme moduna geç",
 
-    ["keybind:liftInteract"] = "Araç liftini kullan",
 
     ["title:workLift"] = "Araç lifti",
     ["title:setArms"] = "Lift kolları",

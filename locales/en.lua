@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Remove lifts",
     ["control:modePlace"] = "Place lifts",
 
-    ["keybind:liftInteract"] = "Use a car lift",
 
     ["title:workLift"] = "Car Lift",
     ["title:setArms"] = "Lift Arms",

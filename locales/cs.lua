@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Odstraňovat plošiny",
     ["control:modePlace"] = "Stavět plošiny",
 
-    ["keybind:liftInteract"] = "Použít zvedací plošinu",
 
     ["title:workLift"] = "Zvedací plošina",
     ["title:setArms"] = "Ramena plošiny",

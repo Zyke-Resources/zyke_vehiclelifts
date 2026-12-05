@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Usuwaj podnośniki",
     ["control:modePlace"] = "Stawiaj podnośniki",
 
-    ["keybind:liftInteract"] = "Użyj podnośnika kolumnowego",
 
     ["title:workLift"] = "Podnośnik",
     ["title:setArms"] = "Ramiona podnośnika",

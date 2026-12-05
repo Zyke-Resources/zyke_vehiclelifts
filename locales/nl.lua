@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Bruggen weghalen",
     ["control:modePlace"] = "Bruggen plaatsen",
 
-    ["keybind:liftInteract"] = "Een hefbrug gebruiken",
 
     ["title:workLift"] = "Hefbrug",
     ["title:setArms"] = "Hefarmen",

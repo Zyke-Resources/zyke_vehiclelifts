@@ -37,8 +37,6 @@ local shown = {}
 local held = {}
 local streaming = false
 local working = false
----@type integer[] @ zyke_lib ids of the power units' target options
-local powerTargets = {}
 
 ---@param liftId integer
 ---@return ZykeVehicleLift? lift
@@ -540,40 +538,34 @@ exports("IsWorkingLift", IsWorkingLift)
 ---@return integer? liftId @ The lift the vehicle stands between the posts of
 exports("GetLiftUnder", FindLiftUnder)
 
+-- Also run on a language change, as target options keep the label they were added with
 local function addPowerTargets()
     for kindName, set in pairs(LiftSets) do
-        powerTargets[#powerTargets + 1] = Z.target.addModel(set.models.power, {
-            distance = powerReach,
+        Z.interact.add("power:" .. kindName, {
+            scope = "model",
+            models = {set.models.power},
+            -- The reach is judged from the unit's origin, the menu's own distance from where the player aims
+            reach = powerReach + 1.0,
+            targetDistance = powerReach,
             options = {
                 {
-                    name = "zyke_vehiclelifts:work_" .. kindName,
+                    id = "work",
                     icon = "fas fa-arrows-up-down",
                     label = T("target:workLift"),
-                    ---@param entity integer
+                    ---@param ctx InteractionContext
                     ---@return boolean canInteract
-                    canInteract = function(entity)
-                        return not IsWorkingLift() and findPower(entity) ~= nil and not IsPlayerBusy()
+                    canInteract = function(ctx)
+                        return not IsWorkingLift() and findPower(ctx.entity) ~= nil and not IsPlayerBusy()
                     end,
-                    ---@param data {entity: integer} | integer @ ox_target passes the option data, qb-target the entity
-                    onSelect = function(data)
-                        local liftId = findPower(type(data) == "table" and data.entity or data)
+                    ---@param ctx InteractionContext
+                    onSelect = function(ctx)
+                        local liftId = findPower(ctx.entity)
                         if (liftId) then workLift(liftId) end
                     end,
                 },
             },
         })
     end
-end
-
--- Target options keep the label they were added with
-local function readdPowerTargets()
-    for i = 1, #powerTargets do
-        Z.target.remove(powerTargets[i])
-    end
-
-    powerTargets = {}
-
-    addPowerTargets()
 end
 
 CreateThread(function()
@@ -588,7 +580,7 @@ CreateThread(function()
     if (UsesLiftInterestPoints()) then return end
 
     addPowerTargets()
-    Z.onLanguageChange(readdPowerTargets)
+    Z.onLanguageChange(addPowerTargets)
 end)
 
 ---@param resource string

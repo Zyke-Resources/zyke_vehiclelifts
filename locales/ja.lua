@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "リフト撤去モード",
     ["control:modePlace"] = "リフト設置モード",
 
-    ["keybind:liftInteract"] = "カーリフトを使う",
 
     ["title:workLift"] = "カーリフト",
     ["title:setArms"] = "リフトアーム",

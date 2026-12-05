@@ -9,6 +9,7 @@ version "1.0.2"
 zyke_systems {
     "framework",
     "target",
+    "interaction",
     "notification",
 }
 

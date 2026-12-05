@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "โหมดนำลิฟต์ออก",
     ["control:modePlace"] = "โหมดวางลิฟต์",
 
-    ["keybind:liftInteract"] = "ใช้ลิฟต์ยกรถ",
 
     ["title:workLift"] = "ลิฟต์ยกรถ",
     ["title:setArms"] = "แขนลิฟต์",

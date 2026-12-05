@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Retirer des ponts",
     ["control:modePlace"] = "Placer des ponts",
 
-    ["keybind:liftInteract"] = "Utiliser un pont élévateur",
 
     ["title:workLift"] = "Pont élévateur",
     ["title:setArms"] = "Bras du pont",

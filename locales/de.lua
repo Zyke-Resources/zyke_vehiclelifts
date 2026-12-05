@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Hebebühnen entfernen",
     ["control:modePlace"] = "Hebebühnen platzieren",
 
-    ["keybind:liftInteract"] = "Hebebühne benutzen",
 
     ["title:workLift"] = "Hebebühne",
     ["title:setArms"] = "Tragarme",

@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Ta bort billyftar",
     ["control:modePlace"] = "Placera billyftar",
 
-    ["keybind:liftInteract"] = "Använd en billyft",
 
     ["title:workLift"] = "Billyft",
     ["title:setArms"] = "Lyftarmar",

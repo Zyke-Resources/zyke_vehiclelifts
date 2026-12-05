@@ -20,7 +20,6 @@ return {
     ["control:modeRemove"] = "Šalinti keltuvus",
     ["control:modePlace"] = "Statyti keltuvus",
 
-    ["keybind:liftInteract"] = "Naudoti automobilių keltuvą",
 
     ["title:workLift"] = "Automobilių keltuvas",
     ["title:setArms"] = "Keltuvo svirtys",

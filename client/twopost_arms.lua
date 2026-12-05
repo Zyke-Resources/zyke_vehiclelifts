@@ -37,9 +37,6 @@ local parkSound = {name = "NAV_UP_DOWN", set = "HUD_FRONTEND_DEFAULT_SOUNDSET"}
 local ring = {1, 2, 4, 3}
 local frameZ = vec3(0.0, 0.0, 1.0)
 
----@type integer? @ zyke_lib id of the cars' target option
-local armsTarget
-
 ---@param game LiftArmsGame
 ---@param result LiftSceneResult
 local function finish(game, result)
@@ -430,33 +427,31 @@ RegisterLiftInteractionPoints(function(add, pedCoords)
     end
 end)
 
+-- Also run on a language change, as the target option keeps the label it was added with
 local function addArmsTarget()
-    armsTarget = Z.target.addGlobalVehicle({
-        distance = armsReach,
+    Z.interact.add("arms", {
+        scope = "vehicle",
+        -- The reach is judged from the car's origin, which a raised car holds well over the player's head, and the
+        -- menu's own distance from where the player aims
+        reach = armsReach + 4.0,
+        targetDistance = armsReach,
         options = {
             {
-                name = "zyke_vehiclelifts:setArms",
+                id = "setArms",
                 icon = "fas fa-up-down-left-right",
                 label = T("target:setLiftArms"),
-                ---@param entity integer
+                ---@param ctx InteractionContext
                 ---@return boolean canInteract
-                canInteract = function(entity)
-                    return getLiftFor(entity) ~= nil and not IsPlayerBusy(entity)
+                canInteract = function(ctx)
+                    return getLiftFor(ctx.entity) ~= nil and not IsPlayerBusy(ctx.entity)
                 end,
-                ---@param data {entity: integer} | integer @ ox_target passes the option data, qb-target the entity
-                onSelect = function(data)
-                    setArms(type(data) == "table" and data.entity or data)
+                ---@param ctx InteractionContext
+                onSelect = function(ctx)
+                    setArms(ctx.entity)
                 end,
             },
         },
     })
-end
-
--- The target option keeps the label it was added with
-local function readdArmsTarget()
-    if (armsTarget) then Z.target.remove(armsTarget) end
-
-    addArmsTarget()
 end
 
 CreateThread(function()
@@ -466,7 +461,7 @@ CreateThread(function()
     if (UsesLiftInterestPoints()) then return end
 
     addArmsTarget()
-    Z.onLanguageChange(readdArmsTarget)
+    Z.onLanguageChange(addArmsTarget)
 end)
 
 ---@param resource string
