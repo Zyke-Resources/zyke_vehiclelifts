@@ -329,7 +329,7 @@ end
 ---@param vehicle integer
 ---@return integer? liftId @ The two-post lift, all the way down, the vehicle stands on its wheels between the posts of
 local function getLiftFor(vehicle)
-    if (IsWorkingLift() or Entity(vehicle).state.zykeVehicleLift ~= nil) then return nil end
+    if (IsWorkingLift() or IsVehicleOnLift(vehicle)) then return nil end
 
     local liftId = FindLiftUnder(vehicle)
     local lift = liftId and GetLift(liftId)

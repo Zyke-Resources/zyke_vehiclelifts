@@ -171,11 +171,16 @@ end
 
 exports("GetVehicleLift", getVehicleCar)
 
+-- Asks the bag for the key alone, since reading the car's record decodes it into new tables on every call
 ---@param vehicle integer
 ---@return boolean lifted
-exports("IsVehicleOnLift", function(vehicle)
-    return getVehicleCar(vehicle) ~= nil
-end)
+function IsVehicleOnLift(vehicle)
+    if (not NetworkGetEntityIsNetworked(vehicle)) then return false end
+
+    return StateBagHasKey(("entity:%d"):format(NetworkGetNetworkIdFromEntity(vehicle)), "zykeVehicleLift") ~= false
+end
+
+exports("IsVehicleOnLift", IsVehicleOnLift)
 
 ---@param vehicle integer
 ---@return boolean moving @ The vehicle is on a lift whose carriages travel
