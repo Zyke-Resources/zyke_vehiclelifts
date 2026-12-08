@@ -1,8 +1,12 @@
 -- What the player's client reads off a car as it stands on its wheels, see client/measure.lua,
 -- is taken no further than a car goes. A comparison with a number that is not one fails, so those are
 -- turned down with the rest
--- Metres a vehicle may stand from where the player's client measured it
-local measureSlack = 1.0
+-- Metres a vehicle may stand from where the player's client measured it, along the floor and up
+local measureSlack = 0.25
+local measureRise = 0.1
+-- Degrees the measured turn may be off the vehicle's heading, and the most it may be pitched or rolled
+local headingSlack = 10.0
+local mostTilt = 30.0
 -- The furthest a measurement may put an axle along a vehicle, a jacking point out from its middle and a
 -- sill off the ground, and the least it may leave between an axle and the jacking point beside it
 local mostAlong = 5.0
@@ -45,5 +49,9 @@ function IsLiftMeasureValid(vehicle, measure)
     if (not isJackingPoint(front, frontAxle, rearAxle) or not isJackingPoint(rear, frontAxle, rearAxle)) then return false end
     if (front.y < rear.y + leastGap or sill < 0.0) then return false end
 
-    return #(coords - GetEntityCoords(vehicle)) <= measureSlack and #rotation <= 720.0
+    local at = GetEntityCoords(vehicle)
+    if (not isWithin(#(coords.xy - at.xy), measureSlack) or not isWithin(coords.z - at.z, measureRise)) then return false end
+    if (not isWithin(rotation.x, mostTilt) or not isWithin(rotation.y, mostTilt) or not isWithin(rotation.z, 360.0)) then return false end
+
+    return isWithin((rotation.z - GetEntityHeading(vehicle) + 180.0) % 360.0 - 180.0, headingSlack)
 end
