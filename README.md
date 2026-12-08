@@ -118,6 +118,11 @@ exports["zyke_vehiclelifts"]:RegisterBusyCheck("myJob", function(vehicle)
 end)
 ```
 
+`vehicle` is the car the arms would be set under, nil for the power unit. While the player stands near a lift, the
+checks are asked at most once a second for each car, and that answer is reused in between, so an option may show or go
+up to a second after your check changes its answer. They are asked again the moment the player picks an option, before
+anything starts. Keep the function cheap all the same.
+
 ## Events
 
 | Server event | When it fires |

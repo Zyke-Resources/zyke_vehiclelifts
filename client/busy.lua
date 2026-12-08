@@ -15,20 +15,61 @@ local function isCallable(value)
     return type(mt) == "table" and mt.__call ~= nil
 end
 
+-- Each call allocates in the check's resource, so offering an option reuses an answer this long
+local answerMs = 1000
+
+-- By car, 0 for the power unit
+---@type table<integer, boolean>
+local answers = {}
+---@type table<integer, integer> @ Game timer of each answer
+local answeredAt = {}
+
+-- Asks every check now, for a player about to start something
 ---@param vehicle? integer @ The car the arms would be set under, nil for the power unit
 ---@return boolean busy
-function IsPlayerBusy(vehicle)
+function IsPlayerBusyNow(vehicle)
+    local busy = false
+
     for _, entry in pairs(checks) do
-        local ok, busy = pcall(entry.isBusy, vehicle)
+        local ok, answer = pcall(entry.isBusy, vehicle)
 
         if (not ok) then
-            Z.debug("Lift busy check failed", entry.resource, entry.name, busy)
-        elseif (busy == true) then
-            return true
+            Z.debug("Lift busy check failed", entry.resource, entry.name, answer)
+        elseif (answer == true) then
+            busy = true
+
+            break
         end
     end
 
-    return false
+    local key = vehicle or 0
+    local now = GetGameTimer()
+
+    -- Cars come and go, so a new one clears the answers nobody reused
+    if (not answeredAt[key]) then
+        for oldKey, at in pairs(answeredAt) do
+            if (now - at >= answerMs) then
+                answeredAt[oldKey] = nil
+                answers[oldKey] = nil
+            end
+        end
+    end
+
+    answers[key] = busy
+    answeredAt[key] = now
+
+    return busy
+end
+
+-- The answer of the last second, for what only offers an option; an option may show or go up to a second late
+---@param vehicle? integer @ The car the arms would be set under, nil for the power unit
+---@return boolean busy
+function IsPlayerBusy(vehicle)
+    local key = vehicle or 0
+    local at = answeredAt[key]
+    if (at and GetGameTimer() - at < answerMs) then return answers[key] end
+
+    return IsPlayerBusyNow(vehicle)
 end
 
 -- Registering again under the same name replaces the earlier check

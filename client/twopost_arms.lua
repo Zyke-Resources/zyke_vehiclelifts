@@ -344,7 +344,7 @@ end
 ---@param vehicle integer
 local function setArms(vehicle)
     local liftId = getLiftFor(vehicle)
-    if (not liftId or IsPlayerBusy(vehicle)) then Z.notify("actionUnavailable") return end
+    if (not liftId or IsPlayerBusyNow(vehicle)) then Z.notify("actionUnavailable") return end
 
     local lift = GetLift(liftId)
     local netId = Z.network.getNetId(vehicle)

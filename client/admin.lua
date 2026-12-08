@@ -545,7 +545,7 @@ RegisterNetEvent("zyke_vehiclelifts:PlaceLift", function(kind)
     end
 
     local ped = PlayerPedId()
-    if (IsWorkingLift() or IsPlayerBusy() or IsPedInAnyVehicle(ped, false)) then Z.notify("actionUnavailable") return end
+    if (IsWorkingLift() or IsPlayerBusyNow() or IsPedInAnyVehicle(ped, false)) then Z.notify("actionUnavailable") return end
 
     local heading = math.floor(GetGameplayCamRot(2).z + 0.5) % 360.0
 

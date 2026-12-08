@@ -416,7 +416,7 @@ end
 ---@param liftId integer
 local function workLift(liftId)
     local lift = lifts[liftId]
-    if (not lift or IsWorkingLift() or IsPlayerBusy()) then return end
+    if (not lift or IsWorkingLift() or IsPlayerBusyNow()) then return end
 
     local sessionId, notification = Z.callback.await("zyke_vehiclelifts:WorkLift", liftId)
     if (not sessionId) then Z.notify(notification or "actionUnavailable") return end
