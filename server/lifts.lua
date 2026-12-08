@@ -133,6 +133,9 @@ local function getCar(liftId)
     unseat(lifts[liftId])
     publish()
 
+    -- One that moved off while up would stay frozen in the air, on a lift that no longer knows it
+    if (DoesEntityExist(car.vehicle) and getRecordOn(car.vehicle, liftId)) then letGo(car.vehicle, liftId, true) end
+
     return nil
 end
 
