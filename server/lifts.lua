@@ -317,6 +317,33 @@ local function getStopGoal(stops, travel, dir, all)
     return goal
 end
 
+---@param plyId PlayerId
+---@param session LiftArmSession
+---@return boolean near @ The player still stands where they could set the arms, by the car as it stood then
+local function isAtArms(plyId, session)
+    local ped = GetPlayerPed(plyId)
+    if (ped == 0 or GetPlayerRoutingBucket(plyId) ~= session.bucket) then return false end
+
+    return #(GetEntityCoords(ped) - session.at) <= carReach
+end
+
+-- Someone sets the arms of the lift. One who walked off the car without closing the arms lets go, as
+-- they could no longer set an arm
+---@param liftId integer
+---@param plyId? PlayerId @ Not counted
+---@return boolean busy
+local function isBeingSet(liftId, plyId)
+    for other, session in pairs(setters) do
+        if (other ~= plyId and session.liftId == liftId) then
+            if (isAtArms(other, session)) then return true end
+
+            setters[other] = nil
+        end
+    end
+
+    return false
+end
+
 -- A button held at the power unit sends the carriages to the next stop that way, and they stop there
 -- by themselves. Sent all the way, they go past every stop to the top or the bottom
 ---@param plyId PlayerId
@@ -331,9 +358,7 @@ local function pressLever(plyId, liftId, dir, all)
     local set = getCar(liftId)
     local car = set and getRecordOn(set.vehicle, liftId)
 
-    for _, session in pairs(setters) do
-        if (session.liftId == liftId) then return "liftBusy" end
-    end
+    if (isBeingSet(liftId)) then return "liftBusy" end
 
     local onPads = set ~= nil and isSeated(lift)
     if (dir > 0 and not onPads and not isParked(lift)) then return "liftPadsOff" end
@@ -705,10 +730,7 @@ Z.callback.register("zyke_vehiclelifts:OpenLiftArms", function(plyId, liftId, ne
     local travel, moving = GetLiftTravel(lift, GetGameTimer())
     if (moving or travel > 0.001) then return nil, "liftNotDown" end
 
-    for other, session in pairs(setters) do
-        if (other ~= plyId and session.liftId == liftId) then return nil, "liftBusy" end
-    end
-
+    if (isBeingSet(liftId, plyId)) then return nil, "liftBusy" end
     if (not isAtCar(plyId, vehicle) or (lift.bucket and GetEntityRoutingBucket(vehicle) ~= lift.bucket)) then return nil, "tooFar" end
     if (GetPedInVehicleSeat(vehicle, -1) ~= 0) then return nil, "vehicleOccupied" end
     if (#GetEntityVelocity(vehicle) > 0.5) then return nil, "vehicleMoving" end
@@ -741,7 +763,7 @@ Z.callback.register("zyke_vehiclelifts:OpenLiftArms", function(plyId, liftId, ne
     publish()
 
     local id = Z.createUniqueId()
-    setters[plyId] = {id = id, liftId = liftId}
+    setters[plyId] = {id = id, liftId = liftId, at = GetEntityCoords(vehicle), bucket = GetEntityRoutingBucket(vehicle)}
 
     return id
 end)
@@ -752,8 +774,9 @@ end)
 ---@param swing number @ Degrees
 ---@param reach number @ Metres
 RegisterNetEvent("zyke_vehiclelifts:SetLiftArm", function(sessionId, arm, swing, reach)
-    local session = setters[source]
-    if (not session or session.id ~= sessionId) then return end
+    local plyId = source
+    local session = setters[plyId]
+    if (not session or session.id ~= sessionId or not isAtArms(plyId, session)) then return end
 
     local lift = lifts[session.liftId]
     local kind = lift and LiftKinds[lift.kind]

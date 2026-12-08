@@ -145,6 +145,8 @@
 ---@class LiftArmSession
 ---@field id string
 ---@field liftId integer
+---@field at vector3 @ Where the car stood as the arms were opened, which the setter stays within reach of
+---@field bucket integer @ The car's routing bucket
 
 ---@class LiftKept @ A lift that went with its maker or a restart, until it is made again
 ---@field lift ZykeVehicleLift
