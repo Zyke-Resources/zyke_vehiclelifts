@@ -19,6 +19,8 @@ local carSlack = 0.15
 local sameLift = 0.05
 -- Milliseconds a car is given to settle once it is set down
 local settleMs = 300
+-- Moves of the carriages and the arms one player may send in a second
+local movesPerSecond = 40
 -- Milliseconds a lift whose maker stopped, or one from before this resource restarted, waits to be made
 -- again before a car still on it is set down
 local keepMs = 15000
@@ -38,9 +40,29 @@ local motions = {}
 local sent = {}
 ---@type LiftKept[] @ Lifts that went with their maker or with a restart, until they are made again
 local kept = {}
+---@type table<PlayerId, {second: integer, count: integer}> @ The moves each player sent in the current second
+local moveCounts = {}
 
 local function publish()
     GlobalState.zykeVehicleLifts = lifts
+end
+
+-- Each move publishes the lifts to every client and starts sounds, so a client sending more than a hand
+-- can is not followed
+---@param plyId PlayerId
+---@return boolean allowed
+local function countMove(plyId)
+    local second = GetGameTimer() // 1000
+    local moves = moveCounts[plyId]
+
+    if (not moves or moves.second ~= second) then
+        moves = {second = second, count = 0}
+        moveCounts[plyId] = moves
+    end
+
+    moves.count += 1
+
+    return moves.count <= movesPerSecond
 end
 
 ---@param liftId integer
@@ -683,7 +705,7 @@ end
 RegisterNetEvent("zyke_vehiclelifts:LiftLever", function(sessionId, dir)
     local plyId = source
     local liftId = getLeverLift(plyId, sessionId)
-    if (not liftId) then return end
+    if (not liftId or not countMove(plyId)) then return end
     if (dir == 0) then return releaseLever(liftId) end
 
     moveLever(plyId, liftId, dir, false)
@@ -696,7 +718,7 @@ end)
 RegisterNetEvent("zyke_vehiclelifts:SendLift", function(sessionId, dir)
     local plyId = source
     local liftId = getLeverLift(plyId, sessionId)
-    if (not liftId) then return end
+    if (not liftId or not countMove(plyId)) then return end
     if (dir == 0) then return releaseLever(liftId, true) end
 
     moveLever(plyId, liftId, dir, true)
@@ -776,7 +798,7 @@ end)
 RegisterNetEvent("zyke_vehiclelifts:SetLiftArm", function(sessionId, arm, swing, reach)
     local plyId = source
     local session = setters[plyId]
-    if (not session or session.id ~= sessionId or not isAtArms(plyId, session)) then return end
+    if (not session or session.id ~= sessionId or not isAtArms(plyId, session) or not countMove(plyId)) then return end
 
     local lift = lifts[session.liftId]
     local kind = lift and LiftKinds[lift.kind]
@@ -827,6 +849,7 @@ AddEventHandler("playerDropped", function()
     leaveLever(source)
 
     setters[source] = nil
+    moveCounts[source] = nil
 end)
 
 -- A resource's lifts go with it. A car up on one stays there for a while, in case the resource is only
