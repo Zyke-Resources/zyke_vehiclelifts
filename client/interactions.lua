@@ -12,8 +12,6 @@ local collectors = {}
 local offered = {}
 ---@type table<string, string> @ What each point's interaction was added with, by point id
 local shown = {}
----@type table<string, LiftInteractionPoint>
-local collected = {}
 local pedCoords = vec3(0.0, 0.0, 0.0)
 local running = false
 
@@ -27,7 +25,7 @@ end
 local function addPoint(point)
     if (#(point.coords - pedCoords) > math.max(markerDistance, point.reach)) then return end
 
-    collected[point.id] = point
+    offered[point.id] = point
 end
 
 ---@return boolean offered
@@ -79,7 +77,10 @@ end
 
 ---@return boolean nearby @ A point is offered, so the next pass comes at the full rate
 local function refreshPoints()
-    collected = {}
+    -- Emptied in place, as a new table set on the file local is old at once and only a full collector pass frees it
+    for pointId in pairs(offered) do
+        offered[pointId] = nil
+    end
 
     if (canOfferInteract()) then
         pedCoords = GetEntityCoords(PlayerPedId())
@@ -90,7 +91,7 @@ local function refreshPoints()
     end
 
     -- An interaction is only added again when what it shows changed, so a shown point keeps animating
-    for pointId, point in pairs(collected) do
+    for pointId, point in pairs(offered) do
         local signature = ("%.2f|%.2f|%.2f|%s|%s"):format(point.coords.x, point.coords.y, point.coords.z, point.reach, point.label)
 
         if (shown[pointId] ~= signature) then
@@ -101,14 +102,12 @@ local function refreshPoints()
     end
 
     for pointId in pairs(shown) do
-        if (not collected[pointId]) then
+        if (not offered[pointId]) then
             shown[pointId] = nil
 
             Z.interact.remove(getInteractionId(pointId))
         end
     end
-
-    offered = collected
 
     return next(offered) ~= nil
 end
@@ -142,7 +141,9 @@ function RunLiftInteractionPoints(isStanding)
                 Z.interact.remove(getInteractionId(pointId))
             end
 
-            offered = {}
+            for pointId in pairs(offered) do
+                offered[pointId] = nil
+            end
         end
 
         running = false
