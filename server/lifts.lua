@@ -603,7 +603,14 @@ Z.callback.register("zyke_vehiclelifts:WorkLift", function(plyId, liftId)
     if (not isAtPower(plyId, liftId)) then return nil, "tooFar" end
 
     local lever = levers[liftId]
-    if (lever and lever.plyId ~= plyId) then return nil, "liftBusy" end
+    if (lever and lever.plyId ~= plyId) then
+        if (isAtPower(lever.plyId, liftId)) then return nil, "liftBusy" end
+
+        -- One who walked off without leaving it lets go, as they could no longer move the carriages
+        levers[liftId] = nil
+
+        releaseLever(liftId)
+    end
 
     leaveLever(plyId)
 
