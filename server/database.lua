@@ -20,19 +20,34 @@ CREATE TABLE IF NOT EXISTS `zyke_vehiclelifts` (
 
 ---@type table<integer, integer> @ The row of each placed lift, by lift
 local rows = {}
+---@type table<integer, boolean> @ Lifts whose row is on its way in, true once the lift was taken away meanwhile
+local inserting = {}
 -- The saved lifts stand, so a lift placed or taken away from now on is matched to its row
 local ready = false
-
----@param lift ZykeVehicleLift
----@param creator? string @ The character identifier of the admin who placed it
-local function insert(lift, creator)
-    local rowId = MySQL.insert.await("INSERT INTO `zyke_vehiclelifts` (`kind`, `x`, `y`, `z`, `heading`, `creator`) VALUES (?, ?, ?, ?, ?, ?)", {lift.kind, lift.coords.x, lift.coords.y, lift.coords.z, lift.heading, creator})
-    if (rowId) then rows[lift.id] = rowId end
-end
 
 ---@param rowId integer
 local function delete(rowId)
     MySQL.update.await("DELETE FROM `zyke_vehiclelifts` WHERE `id` = ?", {rowId})
+end
+
+---@param lift ZykeVehicleLift
+---@param creator? string @ The character identifier of the admin who placed it
+local function insert(lift, creator)
+    local liftId = lift.id
+
+    -- Marked before the insert waits on the database, so a second save writes no second row and a lift taken away
+    -- meanwhile does not keep its row
+    inserting[liftId] = false
+
+    local rowId = MySQL.insert.await("INSERT INTO `zyke_vehiclelifts` (`kind`, `x`, `y`, `z`, `heading`, `creator`) VALUES (?, ?, ?, ?, ?, ?)", {lift.kind, lift.coords.x, lift.coords.y, lift.coords.z, lift.heading, creator})
+    local removed = inserting[liftId]
+
+    inserting[liftId] = nil
+
+    if (not rowId) then return end
+    if (removed) then delete(rowId) return end
+
+    rows[liftId] = rowId
 end
 
 -- Saves a lift placed with the admin tool
@@ -43,7 +58,7 @@ function LiftDatabase.save(liftId, plyId)
 
     -- Placing on the spot of a lift of shared/lifts.lua gives that lift back, which is not saved
     local lift = GetLifts()[liftId]
-    if (not lift or not lift.placed or rows[liftId]) then return end
+    if (not lift or not lift.placed or rows[liftId] or inserting[liftId] ~= nil) then return end
 
     insert(lift, Z.getIdentifier(plyId))
 end
@@ -52,6 +67,12 @@ end
 ---@param liftId integer
 function LiftDatabase.remove(liftId)
     while (not ready) do Wait(100) end
+
+    if (inserting[liftId] ~= nil) then
+        inserting[liftId] = true
+
+        return
+    end
 
     local rowId = rows[liftId]
     if (not rowId) then return end
