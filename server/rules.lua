@@ -6,6 +6,8 @@
 local rules = {}
 ---@type table<NetId, table<string, LiftTrim>> @ The trims each resource set on a car, by its net id
 local trims = {}
+---@type EventHandlerData? @ The entityRemoved handler, added while a car has a trim
+local removedHandler = nil
 -- The most a car's pose may be trimmed by: degrees of pitch and metres of height
 local mostPitch = 5.0
 local mostHeight = 0.25
@@ -131,6 +133,30 @@ exports("RemoveLiftRules", function(name)
     return true
 end)
 
+local watchRemovals
+
+---@param entity integer
+local function forgetRemovedCar(entity)
+    if (GetEntityType(entity) ~= 2) then return end
+
+    trims[NetworkGetNetworkIdFromEntity(entity)] = nil
+
+    watchRemovals()
+end
+
+-- entityRemoved fires for every entity the server removes, so it is listened to only while a car has a trim
+function watchRemovals()
+    local isNeeded = next(trims) ~= nil
+
+    if (isNeeded and not removedHandler) then
+        removedHandler = AddEventHandler("entityRemoved", forgetRemovedCar)
+    elseif (not isNeeded and removedHandler) then
+        RemoveEventHandler(removedHandler)
+
+        removedHandler = nil
+    end
+end
+
 -- The calling resource's trim of a car's pose on the pads, added to every other resource's. It stays
 -- with the car while it is let down and taken up again, until it is set to nil or the resource stops
 ---@param vehicle integer
@@ -146,16 +172,11 @@ exports("SetVehicleLiftTrim", function(vehicle, trim)
     set[GetInvokingResource() or ResName] = trim and {pitch = trim.pitch, height = trim.height} or nil
     trims[netId] = next(set) and set or nil
 
+    watchRemovals()
+
     RefreshLiftTrim(vehicle)
 
     return true
-end)
-
----@param entity integer
-AddEventHandler("entityRemoved", function(entity)
-    if (GetEntityType(entity) ~= 2) then return end
-
-    trims[NetworkGetNetworkIdFromEntity(entity)] = nil
 end)
 
 -- A stopped resource's function references can no longer be called, and its trims go with it
@@ -174,4 +195,6 @@ AddEventHandler("onResourceStop", function(resource)
             if (vehicle ~= 0 and DoesEntityExist(vehicle)) then RefreshLiftTrim(vehicle) end
         end
     end
+
+    watchRemovals()
 end)
