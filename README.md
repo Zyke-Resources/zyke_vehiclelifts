@@ -78,7 +78,7 @@ if (GetResourceState("zyke_vehiclelifts") == "started") then placeLifts() end
 
 `CreateLift` returns the lift's id, and calling it again for the same spot and bucket returns the same lift. A lift with a `bucket` is only seen and worked from that routing bucket, so instanced interiors can each have their own at the same coords. Without one it stands in every bucket. A lift goes when the resource that made it calls `RemoveLift(liftId)` or stops; the car on it is set down on its wheels. A resource that restarts within 15 s and places the lift again keeps the car up.
 
-Rules, trims and busy checks are dropped when `zyke_vehiclelifts` restarts, so register them the same way.
+Rules, trims, busy flags, car keys and busy checks are dropped when `zyke_vehiclelifts` restarts, so register them the same way.
 
 ### Rules on every lift
 
@@ -112,6 +112,21 @@ exports["zyke_vehiclelifts"]:SetVehicleLiftTrim(vehicle, {pitch = 1.2, height = 
 ### Keeping the player off the lifts
 
 ```lua
+-- Client. While any flag is set, the power unit and the arms are not offered
+exports["zyke_vehiclelifts"]:SetBusy("myMenu", true)
+exports["zyke_vehiclelifts"]:SetBusy("myMenu", false)
+
+-- Client. A car whose state bag holds this key, with any value, takes no arms
+exports["zyke_vehiclelifts"]:RegisterBusyVehicleKey("myJobRunning")
+```
+
+Set the flag when your state changes, not every frame. It counts at once, for the options shown and for the moment the
+player picks one. A car key is read from the car's state bag, so set that bag on the server (or replicated) while the
+car is busy and clear it with `nil`. Flags and keys go when the resource that set them stops.
+
+For an answer that can only be worked out when asked, register a check instead:
+
+```lua
 -- Client. While it returns true, the power unit and the arms are not offered
 exports["zyke_vehiclelifts"]:RegisterBusyCheck("myJob", function(vehicle)
     return IsMyMenuOpen()
@@ -119,9 +134,10 @@ end)
 ```
 
 `vehicle` is the car the arms would be set under, nil for the power unit. While the player stands near a lift, the
-checks are asked at most once a second for each car, and that answer is reused in between, so an option may show or go
-up to a second after your check changes its answer. They are asked again the moment the player picks an option, before
-anything starts. Keep the function cheap all the same.
+checks and the car keys are asked at most once a second for each car, and that answer is reused in between, so an
+option may show or go up to a second after your check changes its answer. They are asked again the moment the player
+picks an option, before anything starts. Each call of a check costs your resource a function reference call, about
+6 KB of Lua garbage, so prefer a flag or a car key where you can.
 
 ## Events
 
@@ -153,6 +169,8 @@ These events are notifications only and can not block an action; use `RegisterLi
 - `GetLiftUnder(vehicle)`: the lift the car stands between the posts of, the one whose middle is nearest where two stand in each other
 - `IsWorkingLift()`: the player is at a power unit, setting arms or placing a lift
 - `GetVehicleLift(vehicle)`, `IsVehicleOnLift(vehicle)`, `IsVehicleOnMovingLift(vehicle)`, `GetVehicleLiftStop(vehicle)`
+- `SetBusy(name, busy)`: the player is busy while any flag is set
+- `RegisterBusyVehicleKey(key)`, `RemoveBusyVehicleKey(key)`: a car holding the state bag key takes no arms
 - `RegisterBusyCheck(name, isBusy)`, `RemoveBusyCheck(name)`
 
 The `zykeVehicleLift` state bag on a car and the `zykeVehicleLifts` global state are read-only.
