@@ -53,7 +53,7 @@ end
 ---@return string? notification
 Z.callback.register("zyke_vehiclelifts:AddLift", function(plyId, coords, heading, kind)
     if (not Z.hasPermission(plyId, admin.permission)) then return nil, "noPermission" end
-    if (type(coords) ~= "vector3" or type(heading) ~= "number" or heading ~= heading or not LiftKinds[kind]) then return nil, "actionUnavailable" end
+    if (type(coords) ~= "vector3" or type(heading) ~= "number" or not IsLiftPlaceReal(coords, heading) or not LiftKinds[kind]) then return nil, "actionUnavailable" end
 
     local ped = GetPlayerPed(plyId)
     if (ped == 0 or #(GetEntityCoords(ped) - coords) > placeReach) then return nil, "actionUnavailable" end

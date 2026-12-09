@@ -571,6 +571,20 @@ local function takeAway(liftId, keepCar)
     publish()
 end
 
+---@param value number
+---@return boolean real @ Neither NaN nor infinite
+local function isReal(value)
+    return value == value and value > -math.huge and value < math.huge
+end
+
+-- A place a client or another resource sends may hold NaN or an infinite number, which stands a lift nowhere
+---@param coords vector3
+---@param heading number
+---@return boolean real
+function IsLiftPlaceReal(coords, heading)
+    return isReal(coords.x) and isReal(coords.y) and isReal(coords.z) and isReal(heading)
+end
+
 -- Stands a lift for a resource. The same resource asking again for the same spot in the same bucket gets
 -- the lift it has there
 ---@param options LiftOptions
@@ -583,7 +597,7 @@ function CreateLift(options, owner, placed)
     local kindName = options.kind or "twopost"
     local kind = LiftKinds[kindName]
     local coords, heading, bucket = options.coords, options.heading or 0.0, options.bucket
-    if (not kind or type(coords) ~= "vector3" or type(heading) ~= "number" or heading ~= heading) then return nil end
+    if (not kind or type(coords) ~= "vector3" or type(heading) ~= "number" or not IsLiftPlaceReal(coords, heading)) then return nil end
     if (bucket ~= nil and math.type(bucket) ~= "integer") then return nil end
 
     for liftId, lift in pairs(lifts) do
