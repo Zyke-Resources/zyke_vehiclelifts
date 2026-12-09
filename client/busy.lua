@@ -94,11 +94,12 @@ function GetBusyRefusal(vehicle)
     local refusal = isCarKeyed(vehicle) and "liftCarHeld" or (askChecks(vehicle) and "liftPlayerBusy" or nil)
     local key = vehicle or 0
     local now = GetGameTimer()
+    local at = answeredAt[key]
 
-    -- Cars come and go, so a new one clears the answers nobody reused
-    if (not answeredAt[key]) then
-        for oldKey, at in pairs(answeredAt) do
-            if (now - at >= answerMs) then
+    -- Cars come and go, so each fresh answer clears those nobody reused, at most once a second for each car
+    if (not at or now - at >= answerMs) then
+        for oldKey, oldAt in pairs(answeredAt) do
+            if (now - oldAt >= answerMs) then
                 answeredAt[oldKey] = nil
                 answers[oldKey] = nil
             end
@@ -109,6 +110,12 @@ function GetBusyRefusal(vehicle)
     answeredAt[key] = now
 
     return refusal
+end
+
+-- A car that is gone leaves no answer behind
+---@param vehicle integer
+function ForgetBusyAnswer(vehicle)
+    answers[vehicle], answeredAt[vehicle] = nil, nil
 end
 
 -- Reads the bags and asks every check now, for a player about to start something

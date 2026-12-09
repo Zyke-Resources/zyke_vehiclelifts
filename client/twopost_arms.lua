@@ -438,6 +438,17 @@ end
 ---@param add fun(point: LiftInteractionPoint)
 ---@param pedCoords vector3
 RegisterLiftInteractionPoints(function(add, pedCoords)
+    -- Lifts taken away and cars that are gone are let go here, as the points stay made for the lifts that stand
+    for liftId, entry in pairs(armsPoints) do
+        if (not GetLift(liftId)) then
+            armsPoints[liftId] = nil
+        elseif (entry.vehicle and not DoesEntityExist(entry.vehicle)) then
+            ForgetBusyAnswer(entry.vehicle)
+
+            entry.vehicle = nil
+        end
+    end
+
     local liftIds = GetShownLiftsNear(pedCoords)
 
     for i = 1, #liftIds do
