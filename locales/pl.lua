@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Pojazd musi stać w miejscu.", type = "error"},
     ["interrupted"] = {msg = "Musiałeś przerwać ustawianie ramion.", type = "error"},
     ["liftBusy"] = {msg = "Ten podnośnik kolumnowy obsługuje już ktoś inny.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Dokończ to, co robisz, zanim użyjesz podnośnika.", type = "error"},
+    ["liftCarHeld"] = {msg = "Przy tym aucie trwa inna praca. Dokończ ją, zanim ustawisz ramiona podnośnika.", type = "error"},
     ["liftPadsOff"] = {msg = "Zanim uruchomisz podnoszenie, podłóż pod auto wszystkie cztery talerze albo odsuń ramiona.", type = "error"},
     ["liftNotDown"] = {msg = "Opuść podnośnik kolumnowy do samego dołu, zanim ustawisz ramiona.", type = "error"},
     ["liftNotBetween"] = {msg = "Auto musi stać prosto między kolumnami, żeby ramiona do niego sięgnęły.", type = "error"},

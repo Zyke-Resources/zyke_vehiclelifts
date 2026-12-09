@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "車両が停止している必要があります。", type = "error"},
     ["interrupted"] = {msg = "アームの調整を中断しました。", type = "error"},
     ["liftBusy"] = {msg = "このリフトは他の人が操作中です。", type = "error"},
+    ["liftPlayerBusy"] = {msg = "今の作業を終えてからリフトを使ってください。", type = "error"},
+    ["liftCarHeld"] = {msg = "この車では別の作業が進行中です。その作業を終えてからリフトのアームを合わせてください。", type = "error"},
     ["liftPadsOff"] = {msg = "リフトを上げる前に、4つのパッドをすべて車の下に当てるか、アームを格納してください。", type = "error"},
     ["liftNotDown"] = {msg = "アームを合わせる前に、リフトを一番下まで下げてください。", type = "error"},
     ["liftNotBetween"] = {msg = "アームが届くよう、車を支柱の間にまっすぐ停めてください。", type = "error"},

@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "El vehículo tiene que estar parado.", type = "error"},
     ["interrupted"] = {msg = "Has tenido que dejar de colocar los brazos.", type = "error"},
     ["liftBusy"] = {msg = "Otra persona está manejando este elevador.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Termina lo que estás haciendo antes de usar el elevador.", type = "error"},
+    ["liftCarHeld"] = {msg = "Se está haciendo otro trabajo en este coche. Termínalo antes de colocar los brazos del elevador.", type = "error"},
     ["liftPadsOff"] = {msg = "Pon los cuatro tacos bajo el coche o recoge los brazos antes de subir el elevador.", type = "error"},
     ["liftNotDown"] = {msg = "Baja el elevador del todo antes de colocar sus brazos.", type = "error"},
     ["liftNotBetween"] = {msg = "El coche tiene que estar recto entre las columnas para que los brazos lleguen.", type = "error"},

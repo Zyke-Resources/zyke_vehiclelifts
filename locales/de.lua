@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Das Fahrzeug muss stillstehen.", type = "error"},
     ["interrupted"] = {msg = "Du musstest das Einstellen der Arme abbrechen.", type = "error"},
     ["liftBusy"] = {msg = "Diese Hebebühne bedient schon jemand anderes.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Mach erst fertig, was du gerade tust, bevor du die Hebebühne benutzt.", type = "error"},
+    ["liftCarHeld"] = {msg = "An diesem Auto wird gerade etwas anderes gemacht. Schließ das ab, bevor du die Tragarme ansetzt.", type = "error"},
     ["liftPadsOff"] = {msg = "Setz alle vier Teller unter das Auto oder klapp die Arme weg, bevor du die Hebebühne hochfährst.", type = "error"},
     ["liftNotDown"] = {msg = "Lass die Hebebühne ganz herunter, bevor du die Arme ansetzt.", type = "error"},
     ["liftNotBetween"] = {msg = "Das Auto muss gerade zwischen den Säulen stehen, damit die Arme es erreichen.", type = "error"},

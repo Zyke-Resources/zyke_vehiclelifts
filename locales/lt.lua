@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Transporto priemonė turi stovėti vietoje.", type = "error"},
     ["interrupted"] = {msg = "Turėjote nustoti statyti svirtis.", type = "error"},
     ["liftBusy"] = {msg = "Šį keltuvą jau valdo kažkas kitas.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Prieš naudodamas keltuvą, pabaik, ką darai.", type = "error"},
+    ["liftCarHeld"] = {msg = "Su šiuo automobiliu dabar atliekamas kitas darbas. Pabaik jį prieš nustatydamas keltuvo svirtis.", type = "error"},
     ["liftPadsOff"] = {msg = "Prieš keldamas keltuvą pakišk po automobiliu visas keturias atramas arba atitrauk svirtis.", type = "error"},
     ["liftNotDown"] = {msg = "Prieš nustatydamas svirtis nuleisk keltuvą iki galo.", type = "error"},
     ["liftNotBetween"] = {msg = "Automobilis turi stovėti tiesiai tarp kolonų, kad svirtys jį pasiektų.", type = "error"},

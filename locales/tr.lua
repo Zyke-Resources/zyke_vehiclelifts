@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Aracın hareketsiz durması gerekiyor.", type = "error"},
     ["interrupted"] = {msg = "Kolları ayarlamayı bırakmak zorunda kaldınız.", type = "error"},
     ["liftBusy"] = {msg = "Bu lifti zaten başka biri çalıştırıyor.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Lifti kullanmadan önce yaptığın işi bitir.", type = "error"},
+    ["liftCarHeld"] = {msg = "Bu arabada başka bir iş yapılıyor. Lift kollarını ayarlamadan önce o işi bitir.", type = "error"},
     ["liftPadsOff"] = {msg = "Lifti kaldırmadan önce dört takozun hepsini arabanın altına yerleştir ya da kolları topla.", type = "error"},
     ["liftNotDown"] = {msg = "Kolları ayarlamadan önce lifti sonuna kadar indir.", type = "error"},
     ["liftNotBetween"] = {msg = "Kolların yetişmesi için araba direklerin arasında düz durmalı.", type = "error"},

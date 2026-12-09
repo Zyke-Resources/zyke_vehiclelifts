@@ -163,6 +163,7 @@
 ---@field reach number @ Metres from the player it can be used from
 ---@field label string
 ---@field canInteract fun(): boolean @ Asked again as the key is pressed
+---@field getRefusal? fun(): string? @ Locale key told when canInteract says no as the key is pressed
 ---@field onSelect fun()
 
 ---@class LiftSet @ A kind of lift's props, see client/twopost_set.lua

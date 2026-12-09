@@ -124,6 +124,10 @@ Set the flag when your state changes, not every frame. It counts at once, for th
 player picks one. A car key is read from the car's state bag, so set that bag on the server (or replicated) while the
 car is busy and clear it with `nil`. Flags and keys go when the resource that set them stops.
 
+A player who picks an option just as it goes is told why: "Finish what you are doing before you use the lift." for a
+flag or a check (`liftPlayerBusy`), "Other work is being done on this car. Finish it before you set the lift's arms."
+for a car key (`liftCarHeld`).
+
 For an answer that can only be worked out when asked, register a check instead:
 
 ```lua

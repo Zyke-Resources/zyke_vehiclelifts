@@ -550,7 +550,10 @@ end
 ---@param liftId integer
 local function workLift(liftId)
     local lift = lifts[liftId]
-    if (not lift or IsWorkingLift() or IsPlayerBusyNow()) then return end
+    if (not lift or IsWorkingLift()) then return end
+
+    local busy = GetBusyRefusal()
+    if (busy) then Z.notify(busy) return end
 
     local sessionId, notification = Z.callback.await("zyke_vehiclelifts:WorkLift", liftId)
     if (not sessionId) then Z.notify(notification or "actionUnavailable") return end
@@ -635,6 +638,7 @@ RegisterLiftInteractionPoints(function(add, pedCoords)
                 canInteract = function()
                     return shown[liftId] ~= nil and not IsPlayerBusy()
                 end,
+                getRefusal = GetBusyRefusal,
                 onSelect = function()
                     workLift(liftId)
                 end,

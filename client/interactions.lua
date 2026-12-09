@@ -49,7 +49,13 @@ end
 local function usePoint(pointId)
     local point = offered[pointId]
     if (not point or not canOfferInteract()) then return end
-    if (not point.canInteract()) then return false end
+
+    -- The option can still show for a moment after it stopped applying, and a refusal without words reads as broken
+    if (not point.canInteract()) then
+        Z.notify(point.getRefusal and point.getRefusal() or "actionUnavailable")
+
+        return false
+    end
 
     point.onSelect()
 end

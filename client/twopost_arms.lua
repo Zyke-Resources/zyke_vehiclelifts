@@ -344,7 +344,10 @@ end
 ---@param vehicle integer
 local function setArms(vehicle)
     local liftId = getLiftFor(vehicle)
-    if (not liftId or IsPlayerBusyNow(vehicle)) then Z.notify("actionUnavailable") return end
+    if (not liftId) then Z.notify("actionUnavailable") return end
+
+    local busy = GetBusyRefusal(vehicle)
+    if (busy) then Z.notify(busy) return end
 
     local lift = GetLift(liftId)
     local netId = Z.network.getNetId(vehicle)
@@ -414,6 +417,10 @@ local function getArmsPoints(liftId)
                 local vehicle = entry.vehicle
 
                 return vehicle ~= nil and DoesEntityExist(vehicle) and getLiftFor(vehicle) == liftId and not IsPlayerBusy(vehicle)
+            end,
+            ---@return string? refusal
+            getRefusal = function()
+                return GetBusyRefusal(entry.vehicle)
             end,
             onSelect = function()
                 setArms(entry.vehicle)

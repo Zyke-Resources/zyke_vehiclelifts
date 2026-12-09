@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Vozidlo musí stát na místě.", type = "error"},
     ["interrupted"] = {msg = "Museli jste přestat nastavovat ramena.", type = "error"},
     ["liftBusy"] = {msg = "Tuto plošinu už ovládá někdo jiný.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Než použiješ plošinu, dokonči, co právě děláš.", type = "error"},
+    ["liftCarHeld"] = {msg = "Na tomto autě právě probíhá jiná práce. Dokonči ji, než nastavíš ramena plošiny.", type = "error"},
     ["liftPadsOff"] = {msg = "Než plošinu zvedneš, dej pod auto všechny čtyři podložky, nebo odsuň ramena.", type = "error"},
     ["liftNotDown"] = {msg = "Než nastavíš ramena, spusť plošinu úplně dolů.", type = "error"},
     ["liftNotBetween"] = {msg = "Auto musí stát rovně mezi sloupy, aby na něj ramena dosáhla.", type = "error"},

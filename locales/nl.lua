@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Het voertuig moet stilstaan.", type = "error"},
     ["interrupted"] = {msg = "Je moest stoppen met het zetten van de armen.", type = "error"},
     ["liftBusy"] = {msg = "Iemand anders bedient deze brug al.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Maak eerst af waar je mee bezig bent voordat je de brug gebruikt.", type = "error"},
+    ["liftCarHeld"] = {msg = "Er wordt al ander werk aan deze auto gedaan. Rond dat af voordat je de hefarmen plaatst.", type = "error"},
     ["liftPadsOff"] = {msg = "Zet alle vier de steunblokken onder de auto of klap de armen weg voordat je de brug omhoog laat gaan.", type = "error"},
     ["liftNotDown"] = {msg = "Laat de brug helemaal zakken voordat je de armen plaatst.", type = "error"},
     ["liftNotBetween"] = {msg = "De auto moet recht tussen de kolommen staan, anders kunnen de armen er niet bij.", type = "error"},

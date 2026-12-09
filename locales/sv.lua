@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Fordonet måste stå stilla.", type = "error"},
     ["interrupted"] = {msg = "Du fick avbryta inställningen av armarna.", type = "error"},
     ["liftBusy"] = {msg = "Någon annan kör redan den här billyften.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Gör klart det du håller på med innan du använder lyften.", type = "error"},
+    ["liftCarHeld"] = {msg = "Det pågår annat arbete på den här bilen. Gör klart det innan du ställer in lyftarmarna.", type = "error"},
     ["liftPadsOff"] = {msg = "Sätt alla fyra lyftklossar under bilen eller fäll undan armarna innan du höjer lyften.", type = "error"},
     ["liftNotDown"] = {msg = "Sänk lyften hela vägen innan du ställer in armarna.", type = "error"},
     ["liftNotBetween"] = {msg = "Bilen måste stå rakt mellan pelarna för att armarna ska nå den.", type = "error"},

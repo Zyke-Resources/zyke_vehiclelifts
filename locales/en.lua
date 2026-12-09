@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "The vehicle has to stand still.", type = "error"},
     ["interrupted"] = {msg = "You had to stop setting the arms.", type = "error"},
     ["liftBusy"] = {msg = "Someone else is working this lift.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Finish what you are doing before you use the lift.", type = "error"},
+    ["liftCarHeld"] = {msg = "Other work is being done on this car. Finish it before you set the lift's arms.", type = "error"},
     ["liftPadsOff"] = {msg = "Set all four pads under the car, or park the arms, before you raise the lift.", type = "error"},
     ["liftNotDown"] = {msg = "Lower the lift all the way before you set its arms.", type = "error"},
     ["liftNotBetween"] = {msg = "The car has to stand square between the posts for the arms to reach it.", type = "error"},

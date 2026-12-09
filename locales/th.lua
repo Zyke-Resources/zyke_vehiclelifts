@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "รถต้องจอดนิ่ง", type = "error"},
     ["interrupted"] = {msg = "คุณต้องหยุดจัดแขนลิฟต์", type = "error"},
     ["liftBusy"] = {msg = "มีคนอื่นกำลังควบคุมลิฟต์ยกรถตัวนี้อยู่", type = "error"},
+    ["liftPlayerBusy"] = {msg = "ทำสิ่งที่ทำอยู่ให้เสร็จก่อนใช้ลิฟต์ยกรถ", type = "error"},
+    ["liftCarHeld"] = {msg = "รถคันนี้กำลังมีงานอื่นทำอยู่ ทำงานนั้นให้เสร็จก่อนตั้งแขนลิฟต์ยกรถ", type = "error"},
     ["liftPadsOff"] = {msg = "วางแป้นรองทั้งสี่ไว้ใต้รถ หรือเก็บแขนให้เรียบร้อยก่อนยกลิฟต์ขึ้น", type = "error"},
     ["liftNotDown"] = {msg = "ลดลิฟต์ลงจนสุดก่อนตั้งแขน", type = "error"},
     ["liftNotBetween"] = {msg = "รถต้องจอดตรงระหว่างเสาทั้งสองเพื่อให้แขนเอื้อมถึง", type = "error"},

@@ -84,14 +84,14 @@ local function askChecks(vehicle)
     return false
 end
 
--- Reads the bags and asks every check now, for a player about to start something
+-- Reads the bags and asks every check now, for a player about to start something, with the reason to tell them
 ---@param vehicle? integer @ The car the arms would be set under, nil for the power unit
----@return boolean busy
-function IsPlayerBusyNow(vehicle)
-    if (next(flags)) then return true end
-    if (not needsAsking(vehicle)) then return false end
+---@return string? refusal @ Locale key, nil when the player is free
+function GetBusyRefusal(vehicle)
+    if (next(flags)) then return "liftPlayerBusy" end
+    if (not needsAsking(vehicle)) then return nil end
 
-    local busy = isCarKeyed(vehicle) or askChecks(vehicle)
+    local refusal = isCarKeyed(vehicle) and "liftCarHeld" or (askChecks(vehicle) and "liftPlayerBusy" or nil)
     local key = vehicle or 0
     local now = GetGameTimer()
 
@@ -105,10 +105,17 @@ function IsPlayerBusyNow(vehicle)
         end
     end
 
-    answers[key] = busy
+    answers[key] = refusal ~= nil
     answeredAt[key] = now
 
-    return busy
+    return refusal
+end
+
+-- Reads the bags and asks every check now, for a player about to start something
+---@param vehicle? integer @ The car the arms would be set under, nil for the power unit
+---@return boolean busy
+function IsPlayerBusyNow(vehicle)
+    return GetBusyRefusal(vehicle) ~= nil
 end
 
 -- Flags as they stand, and the bag reads and checks of the last second, for what only offers an option; an

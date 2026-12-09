@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "车辆必须保持静止。", type = "error"},
     ["interrupted"] = {msg = "您不得不停下调整托臂的工作。", type = "error"},
     ["liftBusy"] = {msg = "已经有人在操作这台举升机。", type = "error"},
+    ["liftPlayerBusy"] = {msg = "先把手上的事做完，再使用举升机。", type = "error"},
+    ["liftCarHeld"] = {msg = "这辆车正在进行别的作业。先完成那项作业，再调整举升机托臂。", type = "error"},
     ["liftPadsOff"] = {msg = "升起举升机之前，把四个托垫都放到车底下，或者把托臂收起来。", type = "error"},
     ["liftNotDown"] = {msg = "先把举升机降到底，再调整托臂。", type = "error"},
     ["liftNotBetween"] = {msg = "车要正停在两根立柱之间，托臂才够得着。", type = "error"},

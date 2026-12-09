@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Il veicolo deve essere fermo.", type = "error"},
     ["interrupted"] = {msg = "Hai dovuto smettere di posizionare i bracci.", type = "error"},
     ["liftBusy"] = {msg = "Qualcun altro sta già manovrando questo ponte.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Finisci quello che stai facendo prima di usare il ponte.", type = "error"},
+    ["liftCarHeld"] = {msg = "Su quest'auto è in corso un altro lavoro. Finiscilo prima di posizionare i bracci del ponte.", type = "error"},
     ["liftPadsOff"] = {msg = "Metti tutti e quattro i tamponi sotto l'auto o ripiega i bracci prima di alzare il ponte.", type = "error"},
     ["liftNotDown"] = {msg = "Abbassa del tutto il ponte prima di posizionarne i bracci.", type = "error"},
     ["liftNotBetween"] = {msg = "L'auto deve stare dritta tra le colonne perché i bracci ci arrivino.", type = "error"},

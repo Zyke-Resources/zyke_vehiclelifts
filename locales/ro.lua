@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Vehiculul trebuie să stea pe loc.", type = "error"},
     ["interrupted"] = {msg = "A trebuit să te oprești din potrivitul brațelor.", type = "error"},
     ["liftBusy"] = {msg = "Altcineva acționează deja elevatorul acesta.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Termină ce faci înainte să folosești elevatorul.", type = "error"},
+    ["liftCarHeld"] = {msg = "La mașina asta se face deja altă lucrare. Termin-o înainte să așezi brațele elevatorului.", type = "error"},
     ["liftPadsOff"] = {msg = "Pune toate cele patru tampoane sub mașină sau strânge brațele înainte să ridici elevatorul.", type = "error"},
     ["liftNotDown"] = {msg = "Coboară elevatorul până jos înainte să-i așezi brațele.", type = "error"},
     ["liftNotBetween"] = {msg = "Mașina trebuie să stea dreaptă între coloane ca brațele s-o ajungă.", type = "error"},

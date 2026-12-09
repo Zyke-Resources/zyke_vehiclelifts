@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "Le véhicule doit être à l'arrêt.", type = "error"},
     ["interrupted"] = {msg = "Vous avez dû arrêter de placer les bras.", type = "error"},
     ["liftBusy"] = {msg = "Quelqu'un d'autre manœuvre déjà ce pont.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "Termine ce que tu fais avant d'utiliser le pont.", type = "error"},
+    ["liftCarHeld"] = {msg = "Un autre travail est en cours sur cette voiture. Termine-le avant de placer les bras du pont.", type = "error"},
     ["liftPadsOff"] = {msg = "Place les quatre tampons sous la voiture ou range les bras avant de monter le pont.", type = "error"},
     ["liftNotDown"] = {msg = "Descends le pont jusqu'en bas avant de placer ses bras.", type = "error"},
     ["liftNotBetween"] = {msg = "La voiture doit être bien droite entre les colonnes pour que les bras l'atteignent.", type = "error"},

@@ -47,6 +47,8 @@ return {
     ["vehicleMoving"] = {msg = "يجب أن تكون المركبة متوقفة.", type = "error"},
     ["interrupted"] = {msg = "اضطررت إلى التوقف عن ضبط الأذرع.", type = "error"},
     ["liftBusy"] = {msg = "شخص آخر يشغّل هذا المصعد.", type = "error"},
+    ["liftPlayerBusy"] = {msg = "أنهِ ما تفعله قبل أن تستخدم المصعد.", type = "error"},
+    ["liftCarHeld"] = {msg = "هناك عمل آخر يجري على هذه السيارة. أنهِه قبل أن تضبط أذرع المصعد.", type = "error"},
     ["liftPadsOff"] = {msg = "ضع الوسائد الأربع تحت السيارة أو اطوِ الأذرع قبل أن ترفع المصعد.", type = "error"},
     ["liftNotDown"] = {msg = "أنزل المصعد إلى آخره قبل أن تضبط أذرعه.", type = "error"},
     ["liftNotBetween"] = {msg = "يجب أن تقف السيارة مستقيمة بين العمودين حتى تصل إليها الأذرع.", type = "error"},
