@@ -92,9 +92,36 @@ local function getPads(lift, last, fresh, now)
     return LiftSets[lift.kind].pads(lift, car, now, last.pads)
 end
 
+-- Metres and degrees an attached prop's offset may move before it is attached again, as the offset is worked out
+-- from two heights that both change while the carriages travel
+local attachSlack = 0.00001
+
+-- Attaches a prop to the one it rides on, again only when its offset changed: the game then carries it up and
+-- down with that prop, with no native call each frame
+---@param entity integer
+---@param parent integer
+---@param piece LiftPiece
+---@param base LiftPiece @ The piece it rides on
+---@param placed LiftPlaced
+local function attach(entity, parent, piece, base, placed)
+    local turn = math.rad(base.yaw)
+    local c, s = math.cos(turn), math.sin(turn)
+    local d = piece.at - base.at
+    local offset = vec3(d.x * c + d.y * s, d.y * c - d.x * s, d.z)
+    local pitch, roll, yaw = piece.pitch or 0.0, piece.roll or 0.0, piece.yaw - base.yaw
+
+    if (placed.parent == parent and #(offset - placed.offset) < attachSlack and math.abs(yaw - placed.yaw) < attachSlack and placed.pitch == pitch and placed.roll == roll) then return end
+
+    if (not placed.parent) then FreezeEntityPosition(entity, false) end
+
+    AttachEntityToEntity(entity, parent, 0, offset.x, offset.y, offset.z, pitch, roll, yaw, false, false, false, false, 2, true)
+
+    placed.parent, placed.offset, placed.pitch, placed.roll, placed.yaw = parent, offset, pitch, roll, yaw
+end
+
 -- Sets a prop where its piece stands, but only what changed since it was last set: a travelling lift is drawn every
--- frame and moves only its carriages, arms and pads up and down. A shown lift's frame never changes, as a lift moved
--- or turned is stood again with new props
+-- frame and moves only its carriages, which carry the arms and pads attached. A shown lift's frame never changes, as
+-- a lift moved or turned is stood again with new props
 ---@param entity integer
 ---@param lift ZykeVehicleLift
 ---@param piece LiftPiece
@@ -127,7 +154,7 @@ local function draw(liftId, fresh)
     local last = drawn[liftId]
 
     if (not last) then
-        last = {pads = {yaw = 0.0, winds = {}, moving = false}, pieces = {}, placed = {}}
+        last = {pads = {yaw = 0.0, winds = {}, moving = false}, pieces = {}, placed = {}, byKey = {}}
         drawn[liftId] = last
     end
 
@@ -138,6 +165,9 @@ local function draw(liftId, fresh)
 
     for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, held[liftId] or lift.arms, pads, lowering, last.pieces)) do
         local entity = entry.entities[piece.key]
+        local parent = piece.on and entry.entities[piece.on]
+
+        last.byKey[piece.key] = piece
 
         if (entity) then
             local placed = last.placed[piece.key]
@@ -147,7 +177,11 @@ local function draw(liftId, fresh)
                 last.placed[piece.key] = placed
             end
 
-            place(entity, lift, piece, placed)
+            if (parent) then
+                attach(entity, parent, piece, last.byKey[piece.on], placed)
+            else
+                place(entity, lift, piece, placed)
+            end
         end
     end
 

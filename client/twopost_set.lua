@@ -89,12 +89,13 @@ end
 ---@param yaw number
 ---@param pitch? number
 ---@param roll? number
+---@param on? string @ The key of the piece it rides on
 ---@return integer count
-local function put(pieces, count, key, model, at, yaw, pitch, roll)
+local function put(pieces, count, key, model, at, yaw, pitch, roll, on)
     count += 1
 
     local piece = pieces[count] or {}
-    piece.key, piece.model, piece.at, piece.yaw, piece.pitch, piece.roll = key, model, at, yaw, pitch, roll
+    piece.key, piece.model, piece.at, piece.yaw, piece.pitch, piece.roll, piece.on = key, model, at, yaw, pitch, roll, on
     pieces[count] = piece
 
     return count
@@ -127,10 +128,12 @@ function TwoPostSet.pieces(travel, arms, pads, lowering, out)
         local pad = pivot + direction * pose.reach
         local top = travel + TwoPost.armTop
         local wind = pads and pose.seated and pads.winds[arm] or 0.0
+        -- Each arm swings on the carriage of its own post
+        local carriage = carriageKeys[pivot.x > 0.0 and 1 or 2]
 
-        count = put(pieces, count, armKeys[arm], models.arm, vec3(pivot.x, pivot.y, top), yaw)
-        count = put(pieces, count, extKeys[arm], models.ext, vec3(pad.x, pad.y, top - extDrop), yaw)
-        count = put(pieces, count, padKeys[arm], models.pad, vec3(pad.x, pad.y, top + socketRise + wind), pads and pads.yaw or yaw)
+        count = put(pieces, count, armKeys[arm], models.arm, vec3(pivot.x, pivot.y, top), yaw, nil, nil, carriage)
+        count = put(pieces, count, extKeys[arm], models.ext, vec3(pad.x, pad.y, top - extDrop), yaw, nil, nil, carriage)
+        count = put(pieces, count, padKeys[arm], models.pad, vec3(pad.x, pad.y, top + socketRise + wind), pads and pads.yaw or yaw, nil, nil, carriage)
     end
 
     count = put(pieces, count, "plate", models.plate, vec3(0.0, 0.0, 0.0), 0.0)

@@ -184,6 +184,7 @@
 ---@field yaw number @ Degrees it is turned from the lift
 ---@field pitch? number @ Degrees it is turned about its own X
 ---@field roll? number @ Degrees it is turned about its own Y
+---@field on? string @ The key of the piece it rides on, drawn attached to it
 
 ---@class ShownLift @ A lift this client stands props for
 ---@field entities table<string, integer> @ By the key of each piece
@@ -192,6 +193,8 @@
 
 ---@class LiftPlaced @ Where a lift's prop was last set
 ---@field at? vector3 @ Lift frame
+---@field parent? integer @ The prop it is attached to
+---@field offset? vector3 @ From that prop, in its frame
 ---@field pitch? number
 ---@field roll? number
 ---@field yaw? number @ Degrees, world
@@ -202,6 +205,7 @@
 ---@field pads LiftPads
 ---@field pieces LiftPiece[]
 ---@field placed table<string, LiftPlaced> @ By the key of each piece
+---@field byKey table<string, LiftPiece> @ The pieces of the last draw, by key
 
 ---@class LiftTrackedCar @ A car on a lift as this client poses it
 ---@field easing boolean @ Its carriages travel or its trim eases, and its pose is followed every frame
