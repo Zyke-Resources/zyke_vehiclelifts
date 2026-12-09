@@ -50,7 +50,7 @@ A lift only goes up with all four pads under the car, or empty with every arm pa
 
 - `shared/config.lua`: each kind's carriage speed and stop heights, `snap`, `sounds`, the admin command and who may use it (`admin.permission`, an ACE or an ESX group) and `interaction`, which picks between interaction points (`"point"`, the default) and ox_target or qb-target (`"target"`), under `Config.Settings.vehiclelifts`.
 - `shared/lifts.lua`: the lifts that always stand.
-- `client/can_checks.lua` and `server/can_checks.lua`: `CanWorkLift` decides who may set the arms (`arms`), raise (`up`) and lower (`down`).
+- `client/can_checks.lua` and `server/can_checks.lua`: `CanWorkLift` decides who may set the arms (`arms`), raise (`up`) and lower (`down`). A player it lets neither raise nor lower can't take the power unit either.
 - `server/hooks.lua`: `OnLiftMoved` runs whenever a player moves a lift.
 
 ## Developer integration

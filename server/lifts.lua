@@ -644,6 +644,19 @@ function IsVehicleOnMovingLift(vehicle)
     return moving
 end
 
+-- Taking the power unit moves nothing, but whoever holds it keeps everyone else from it, so a player this
+-- resource's gate lets neither raise nor lower the carriages does not take it. Other resources' rules are about a
+-- car and a move, and are asked for each move
+---@param plyId PlayerId
+---@param liftId integer
+---@return string? reason @ Locale key, nil when the gate lets the player move the carriages one way or the other
+local function getPowerRefusal(plyId, liftId)
+    local canRaise, reason = CanWorkLift(plyId, liftId, "up")
+    if (canRaise or CanWorkLift(plyId, liftId, "down")) then return nil end
+
+    return reason or "actionUnavailable"
+end
+
 ---@param plyId PlayerId
 ---@param liftId integer
 ---@return string? sessionId
@@ -651,6 +664,9 @@ end
 Z.callback.register("zyke_vehiclelifts:WorkLift", function(plyId, liftId)
     if (not getLift(liftId)) then return nil, "actionUnavailable" end
     if (not isAtPower(plyId, liftId)) then return nil, "tooFar" end
+
+    local refusal = getPowerRefusal(plyId, liftId)
+    if (refusal) then return nil, refusal end
 
     local lever = levers[liftId]
     if (lever and lever.plyId ~= plyId) then
