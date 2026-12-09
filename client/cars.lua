@@ -29,20 +29,32 @@ end
 local update
 
 -- Poses a car every frame for as long as its carriages travel or its trim eases, if this client owns it. The
--- record is the one update keeps, as decoding the bag every frame makes garbage; a change of the bag updates it
--- the frame after, as soon as the bag can be read, and one that clears it stops the tracking
+-- record and the vehicle are the ones update keeps, as decoding the bag every frame makes garbage; a change of the
+-- bag updates them the frame after, as soon as the bag can be read, and one that clears it stops the tracking. A car
+-- that streamed out ends the easing, and update finds it again. Only what changed of the pose is set again: the car
+-- stands still until the pads reach its sills, and only pitches while its trim comes in
 ---@param netId NetId
 ---@param entry LiftTrackedCar
 local function ease(netId, entry)
+    ---@type vector3?, vector3?
+    local posedCoords, posedRotation
+
     while (tracked[netId] == entry) do
-        local car = entry.car
-        local vehicle = Z.network.getEntity(netId)
-        if (not car or not vehicle) then break end
+        local car, vehicle = entry.car, entry.vehicle
+        if (not car or not vehicle or not DoesEntityExist(vehicle)) then break end
 
         local coords, rotation, moving = GetLiftCarPose(car, ServerClock.timer())
         if (not moving) then break end
 
-        if (NetworkHasControlOfEntity(vehicle)) then setPose(vehicle, coords, rotation) end
+        if (NetworkHasControlOfEntity(vehicle)) then
+            if (coords ~= posedCoords) then SetEntityCoordsNoOffset(vehicle, coords.x, coords.y, coords.z, false, false, false) end
+            if (rotation ~= posedRotation) then SetEntityRotation(vehicle, rotation.x, rotation.y, rotation.z, 2, false) end
+
+            posedCoords, posedRotation = coords, rotation
+        else
+            -- Posed in full again once this client owns it
+            posedCoords, posedRotation = nil, nil
+        end
 
         Wait(0)
     end

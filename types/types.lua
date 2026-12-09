@@ -190,6 +190,19 @@
 ---@field following boolean @ It is drawn every frame while its carriages travel
 ---@field travel? number @ How high the carriages were last drawn
 
+---@class LiftPlaced @ Where a lift's prop was last set
+---@field at? vector3 @ Lift frame
+---@field pitch? number
+---@field roll? number
+---@field yaw? number @ Degrees, world
+
+---@class LiftDrawn @ What a shown lift was drawn with last
+---@field netId? NetId @ The car on its pads
+---@field car? LiftCar
+---@field pads LiftPads
+---@field pieces LiftPiece[]
+---@field placed table<string, LiftPlaced> @ By the key of each piece
+
 ---@class LiftTrackedCar @ A car on a lift as this client poses it
 ---@field easing boolean @ Its carriages travel or its trim eases, and its pose is followed every frame
 ---@field car? LiftCar

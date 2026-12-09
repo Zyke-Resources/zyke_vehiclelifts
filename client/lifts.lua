@@ -43,7 +43,7 @@ local working = false
 local nearLifts = {}
 ---@type table<integer, LiftInteractionPoint> @ The power unit point of each lift
 local powerPoints = {}
----@type table<integer, {netId?: NetId, car?: LiftCar, pads: LiftPads, pieces: LiftPiece[]}> @ What each shown lift was drawn with last
+---@type table<integer, LiftDrawn> @ What each shown lift was drawn with last
 local drawn = {}
 
 ---@param liftId integer
@@ -76,10 +76,11 @@ end
 -- asked fresh or the lift's car changed, as a travelling lift is drawn every frame and the record only changes
 -- with its bag, which redraws the lift fresh, see client/cars.lua
 ---@param lift ZykeVehicleLift
----@param last {netId?: NetId, car?: LiftCar, pads: LiftPads, pieces: LiftPiece[]}
+---@param last LiftDrawn
 ---@param fresh? boolean
+---@param now? integer @ Milliseconds on the server's game timer
 ---@return LiftPads? pads
-local function getPads(lift, last, fresh)
+local function getPads(lift, last, fresh, now)
     if (fresh or last.netId ~= lift.netId) then
         last.netId = lift.netId
         last.car = lift.netId and GetStateBagValue(("entity:%d"):format(lift.netId), "zykeVehicleLift") or nil
@@ -88,7 +89,31 @@ local function getPads(lift, last, fresh)
     local car = last.car
     if (not car or car.liftId ~= lift.id) then return nil end
 
-    return LiftSets[lift.kind].pads(lift, car, ServerClock.timer(), last.pads)
+    return LiftSets[lift.kind].pads(lift, car, now, last.pads)
+end
+
+-- Sets a prop where its piece stands, but only what changed since it was last set: a travelling lift is drawn every
+-- frame and moves only its carriages, arms and pads up and down. A shown lift's frame never changes, as a lift moved
+-- or turned is stood again with new props
+---@param entity integer
+---@param lift ZykeVehicleLift
+---@param piece LiftPiece
+---@param placed LiftPlaced @ Where the prop was last set, updated
+local function place(entity, lift, piece, placed)
+    if (placed.at ~= piece.at) then
+        local at = GetLiftWorld(lift, piece.at)
+
+        SetEntityCoordsNoOffset(entity, at.x, at.y, at.z, false, false, false)
+
+        placed.at = piece.at
+    end
+
+    local pitch, roll, yaw = piece.pitch or 0.0, piece.roll or 0.0, lift.heading + piece.yaw
+    if (placed.pitch == pitch and placed.roll == roll and placed.yaw == yaw) then return end
+
+    SetEntityRotation(entity, pitch, roll, yaw, 2, false)
+
+    placed.pitch, placed.roll, placed.yaw = pitch, roll, yaw
 end
 
 -- Puts every prop of a lift where its state has it now
@@ -102,22 +127,27 @@ local function draw(liftId, fresh)
     local last = drawn[liftId]
 
     if (not last) then
-        last = {pads = {yaw = 0.0, winds = {}, moving = false}, pieces = {}}
+        last = {pads = {yaw = 0.0, winds = {}, moving = false}, pieces = {}, placed = {}}
         drawn[liftId] = last
     end
 
-    local travel, moving = GetLiftTravelNow(lift)
+    local now = ServerClock.timer()
+    local travel, moving = GetLiftTravel(lift, now)
     local lowering = moving and lift.goal < lift.travel
-    local pads = getPads(lift, last, fresh)
+    local pads = getPads(lift, last, fresh, now)
 
     for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, held[liftId] or lift.arms, pads, lowering, last.pieces)) do
         local entity = entry.entities[piece.key]
 
         if (entity) then
-            local at = GetLiftWorld(lift, piece.at)
+            local placed = last.placed[piece.key]
 
-            SetEntityCoordsNoOffset(entity, at.x, at.y, at.z, false, false, false)
-            SetEntityRotation(entity, piece.pitch or 0.0, piece.roll or 0.0, lift.heading + piece.yaw, 2, false)
+            if (not placed) then
+                placed = {}
+                last.placed[piece.key] = placed
+            end
+
+            place(entity, lift, piece, placed)
         end
     end
 

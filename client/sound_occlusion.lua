@@ -23,24 +23,46 @@ local function push()
     exports["zyke_sounds"]:SetOcclusionIgnore(key, entities)
 end
 
--- The lift's own props and every vehicle near it, read again each time it travels
+-- The lift's own props and every vehicle near it, read again each second it travels. Its list is filled in place and
+-- handed on only when it changed, as every export call makes garbage in zyke_sounds
 ---@param liftId integer
 ---@param coords vector3 @ World, the lift's middle
 ---@param props table<string, integer>
 function SetLiftSoundIgnores(liftId, coords, props)
-    local entities = {}
+    local entities = ignored[liftId]
+    local changed = entities == nil
+    local count = 0
+
+    entities = entities or {}
 
     for _, entity in pairs(props) do
-        entities[#entities + 1] = entity
+        count += 1
+
+        if (entities[count] ~= entity) then
+            entities[count] = entity
+            changed = true
+        end
     end
 
     for _, vehicle in ipairs(GetGamePool("CVehicle")) do
-        if (#(GetEntityCoords(vehicle) - coords) <= vehicleReach) then entities[#entities + 1] = vehicle end
+        if (#(GetEntityCoords(vehicle) - coords) <= vehicleReach) then
+            count += 1
+
+            if (entities[count] ~= vehicle) then
+                entities[count] = vehicle
+                changed = true
+            end
+        end
+    end
+
+    for i = #entities, count + 1, -1 do
+        entities[i] = nil
+        changed = true
     end
 
     ignored[liftId] = entities
 
-    push()
+    if (changed) then push() end
 end
 
 ---@param liftId integer
@@ -51,3 +73,9 @@ function ClearLiftSoundIgnores(liftId)
 
     push()
 end
+
+-- zyke_sounds forgets every list as it restarts, and a list that did not change is not handed on again
+---@param resource string
+AddEventHandler("onClientResourceStart", function(resource)
+    if (resource == "zyke_sounds" and next(ignored)) then push() end
+end)
