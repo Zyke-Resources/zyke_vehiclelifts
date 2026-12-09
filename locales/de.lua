@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Hebebühne %s steht jetzt und ist gespeichert.", type = "success"},
     ["liftRemoved"] = {msg = "Hebebühne %s wurde entfernt.", type = "success"},
     ["liftOverlaps"] = {msg = "Zu nah an einer anderen Hebebühne, um hier eine zu platzieren.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Lass erst die Steuerung der Hebebühne los, bevor du das Platzierwerkzeug herausholst.", type = "error"},
+    ["placeInVehicle"] = {msg = "Steig erst aus dem Fahrzeug, bevor du das Platzierwerkzeug herausholst.", type = "error"},
+    ["placeBusy"] = {msg = "Mach erst fertig, was du gerade tust, bevor du das Platzierwerkzeug herausholst.", type = "error"},
     ["unknownLiftKind"] = {msg = "Eine Hebebühnenart namens %s gibt es nicht. Arten: %s.", type = "error"},
 }

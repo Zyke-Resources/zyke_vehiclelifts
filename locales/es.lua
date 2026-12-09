@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Elevador %s colocado y guardado.", type = "success"},
     ["liftRemoved"] = {msg = "Elevador %s retirado.", type = "success"},
     ["liftOverlaps"] = {msg = "Está demasiado cerca de otro elevador para colocar uno aquí.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Suelta los mandos del elevador antes de sacar la herramienta de colocación.", type = "error"},
+    ["placeInVehicle"] = {msg = "Bájate del vehículo antes de sacar la herramienta de colocación.", type = "error"},
+    ["placeBusy"] = {msg = "Termina lo que estás haciendo antes de sacar la herramienta de colocación.", type = "error"},
     ["unknownLiftKind"] = {msg = "No existe ningún tipo de elevador llamado %s. Tipos: %s.", type = "error"},
 }

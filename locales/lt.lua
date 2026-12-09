@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Keltuvas %s pastatytas ir išsaugotas.", type = "success"},
     ["liftRemoved"] = {msg = "Keltuvas %s pašalintas.", type = "success"},
     ["liftOverlaps"] = {msg = "Per arti kito keltuvo, čia pastatyti negalima.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Prieš išsitraukdamas statymo įrankį, paleisk keltuvo valdymą.", type = "error"},
+    ["placeInVehicle"] = {msg = "Prieš išsitraukdamas statymo įrankį, išlipk iš transporto priemonės.", type = "error"},
+    ["placeBusy"] = {msg = "Prieš išsitraukdamas statymo įrankį, pabaik, ką darai.", type = "error"},
     ["unknownLiftKind"] = {msg = "Keltuvo rūšies %s nėra. Rūšys: %s.", type = "error"},
 }

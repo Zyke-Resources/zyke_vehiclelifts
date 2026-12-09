@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "وُضع المصعد %s وحُفظ.", type = "success"},
     ["liftRemoved"] = {msg = "أُزيل المصعد %s.", type = "success"},
     ["liftOverlaps"] = {msg = "قريب جدًا من مصعد آخر لوضع مصعد هنا.", type = "error"},
+    ["placeWorkingLift"] = {msg = "اترك أدوات تحكم المصعد قبل أن تُخرج أداة الوضع.", type = "error"},
+    ["placeInVehicle"] = {msg = "انزل من المركبة قبل أن تُخرج أداة الوضع.", type = "error"},
+    ["placeBusy"] = {msg = "أنهِ ما تفعله قبل أن تُخرج أداة الوضع.", type = "error"},
     ["unknownLiftKind"] = {msg = "لا يوجد نوع مصعد باسم %s. الأنواع: %s.", type = "error"},
 }

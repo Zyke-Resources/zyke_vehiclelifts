@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Plošina %s stojí a je uložená.", type = "success"},
     ["liftRemoved"] = {msg = "Plošina %s byla odstraněna.", type = "success"},
     ["liftOverlaps"] = {msg = "Je to příliš blízko jiné plošiny, sem žádnou postavit nejde.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Než vytáhneš nástroj na stavění, pusť ovládání plošiny.", type = "error"},
+    ["placeInVehicle"] = {msg = "Než vytáhneš nástroj na stavění, vystup z vozidla.", type = "error"},
+    ["placeBusy"] = {msg = "Než vytáhneš nástroj na stavění, dokonči, co právě děláš.", type = "error"},
     ["unknownLiftKind"] = {msg = "Druh plošiny %s neexistuje. Druhy: %s.", type = "error"},
 }

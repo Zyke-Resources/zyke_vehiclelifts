@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Ponte %s posizionato e salvato.", type = "success"},
     ["liftRemoved"] = {msg = "Ponte %s rimosso.", type = "success"},
     ["liftOverlaps"] = {msg = "Troppo vicino a un altro ponte per posizionarne uno qui.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Lascia i comandi del ponte prima di tirare fuori lo strumento di posizionamento.", type = "error"},
+    ["placeInVehicle"] = {msg = "Scendi dal veicolo prima di tirare fuori lo strumento di posizionamento.", type = "error"},
+    ["placeBusy"] = {msg = "Finisci quello che stai facendo prima di tirare fuori lo strumento di posizionamento.", type = "error"},
     ["unknownLiftKind"] = {msg = "Non esiste un tipo di ponte chiamato %s. Tipi: %s.", type = "error"},
 }

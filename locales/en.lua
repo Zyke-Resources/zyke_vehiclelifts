@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Placed lift %s and saved it.", type = "success"},
     ["liftRemoved"] = {msg = "Took lift %s away.", type = "success"},
     ["liftOverlaps"] = {msg = "Too close to another lift to place one here.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Leave the lift's controls before you take out the placing tool.", type = "error"},
+    ["placeInVehicle"] = {msg = "Get out of the vehicle before you take out the placing tool.", type = "error"},
+    ["placeBusy"] = {msg = "Finish what you are doing before you take out the placing tool.", type = "error"},
     ["unknownLiftKind"] = {msg = "There is no lift kind called %s. Kinds: %s.", type = "error"},
 }

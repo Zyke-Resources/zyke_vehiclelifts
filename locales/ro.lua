@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Elevatorul %s a fost pus și salvat.", type = "success"},
     ["liftRemoved"] = {msg = "Elevatorul %s a fost scos.", type = "success"},
     ["liftOverlaps"] = {msg = "Prea aproape de alt elevator ca să pui unul aici.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Lasă comenzile elevatorului înainte să scoți unealta de plasare.", type = "error"},
+    ["placeInVehicle"] = {msg = "Coboară din vehicul înainte să scoți unealta de plasare.", type = "error"},
+    ["placeBusy"] = {msg = "Termină ce faci înainte să scoți unealta de plasare.", type = "error"},
     ["unknownLiftKind"] = {msg = "Nu există niciun tip de elevator numit %s. Tipuri: %s.", type = "error"},
 }

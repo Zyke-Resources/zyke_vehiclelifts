@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "%s numaralı lift yerleştirildi ve kaydedildi.", type = "success"},
     ["liftRemoved"] = {msg = "%s numaralı lift kaldırıldı.", type = "success"},
     ["liftOverlaps"] = {msg = "Başka bir lifte çok yakın, buraya lift yerleştirilemez.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Yerleştirme aletini çıkarmadan önce liftin kumandasını bırak.", type = "error"},
+    ["placeInVehicle"] = {msg = "Yerleştirme aletini çıkarmadan önce araçtan in.", type = "error"},
+    ["placeBusy"] = {msg = "Yerleştirme aletini çıkarmadan önce yaptığın işi bitir.", type = "error"},
     ["unknownLiftKind"] = {msg = "%s adında bir lift türü yok. Türler: %s.", type = "error"},
 }

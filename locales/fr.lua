@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Pont %s placé et enregistré.", type = "success"},
     ["liftRemoved"] = {msg = "Pont %s retiré.", type = "success"},
     ["liftOverlaps"] = {msg = "Trop près d'un autre pont pour en placer un ici.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Lâche les commandes du pont avant de sortir l'outil de placement.", type = "error"},
+    ["placeInVehicle"] = {msg = "Descends du véhicule avant de sortir l'outil de placement.", type = "error"},
+    ["placeBusy"] = {msg = "Termine ce que tu fais avant de sortir l'outil de placement.", type = "error"},
     ["unknownLiftKind"] = {msg = "Aucun type de pont ne s'appelle %s. Types : %s.", type = "error"},
 }

@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "วางลิฟต์ยกรถ %s และบันทึกแล้ว", type = "success"},
     ["liftRemoved"] = {msg = "นำลิฟต์ยกรถ %s ออกแล้ว", type = "success"},
     ["liftOverlaps"] = {msg = "ใกล้ลิฟต์ยกรถตัวอื่นเกินไป วางที่นี่ไม่ได้", type = "error"},
+    ["placeWorkingLift"] = {msg = "ปล่อยแผงควบคุมลิฟต์ยกรถก่อนหยิบเครื่องมือวาง", type = "error"},
+    ["placeInVehicle"] = {msg = "ลงจากรถก่อนหยิบเครื่องมือวาง", type = "error"},
+    ["placeBusy"] = {msg = "ทำสิ่งที่ทำอยู่ให้เสร็จก่อนหยิบเครื่องมือวาง", type = "error"},
     ["unknownLiftKind"] = {msg = "ไม่มีลิฟต์ยกรถชนิดที่ชื่อ %s ชนิดที่มี: %s", type = "error"},
 }

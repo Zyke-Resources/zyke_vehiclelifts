@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "リフト %s を設置して保存しました。", type = "success"},
     ["liftRemoved"] = {msg = "リフト %s を撤去しました。", type = "success"},
     ["liftOverlaps"] = {msg = "別のリフトに近すぎるため、ここには設置できません。", type = "error"},
+    ["placeWorkingLift"] = {msg = "設置ツールを出す前に、リフトの操作をやめてください。", type = "error"},
+    ["placeInVehicle"] = {msg = "設置ツールを出す前に、車両から降りてください。", type = "error"},
+    ["placeBusy"] = {msg = "設置ツールを出す前に、今の作業を終えてください。", type = "error"},
     ["unknownLiftKind"] = {msg = "%s という種類のリフトはありません。種類: %s", type = "error"},
 }

@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Brug %s staat en is opgeslagen.", type = "success"},
     ["liftRemoved"] = {msg = "Brug %s is weggehaald.", type = "success"},
     ["liftOverlaps"] = {msg = "Te dicht bij een andere brug om hier een te plaatsen.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Laat eerst de bediening van de brug los voordat je het plaatsgereedschap pakt.", type = "error"},
+    ["placeInVehicle"] = {msg = "Stap eerst uit het voertuig voordat je het plaatsgereedschap pakt.", type = "error"},
+    ["placeBusy"] = {msg = "Maak eerst af waar je mee bezig bent voordat je het plaatsgereedschap pakt.", type = "error"},
     ["unknownLiftKind"] = {msg = "Er is geen soort brug die %s heet. Soorten: %s.", type = "error"},
 }

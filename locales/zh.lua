@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "已放置并保存举升机 %s。", type = "success"},
     ["liftRemoved"] = {msg = "已移除举升机 %s。", type = "success"},
     ["liftOverlaps"] = {msg = "离另一台举升机太近，无法在此放置。", type = "error"},
+    ["placeWorkingLift"] = {msg = "先松开举升机的操作，再拿出放置工具。", type = "error"},
+    ["placeInVehicle"] = {msg = "先下车，再拿出放置工具。", type = "error"},
+    ["placeBusy"] = {msg = "先把手上的事做完，再拿出放置工具。", type = "error"},
     ["unknownLiftKind"] = {msg = "没有名为 %s 的举升机类型。类型：%s。", type = "error"},
 }

@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Podnośnik %s stoi i został zapisany.", type = "success"},
     ["liftRemoved"] = {msg = "Podnośnik kolumnowy %s został usunięty.", type = "success"},
     ["liftOverlaps"] = {msg = "Za blisko innego podnośnika, żeby postawić tu kolejny.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Puść sterowanie podnośnikiem, zanim wyjmiesz narzędzie do stawiania.", type = "error"},
+    ["placeInVehicle"] = {msg = "Wysiądź z pojazdu, zanim wyjmiesz narzędzie do stawiania.", type = "error"},
+    ["placeBusy"] = {msg = "Dokończ to, co robisz, zanim wyjmiesz narzędzie do stawiania.", type = "error"},
     ["unknownLiftKind"] = {msg = "Nie ma rodzaju podnośnika o nazwie %s. Rodzaje: %s.", type = "error"},
 }

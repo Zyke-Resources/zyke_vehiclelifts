@@ -59,5 +59,8 @@ return {
     ["adminLiftPlaced"] = {msg = "Billyft %s placerad och sparad.", type = "success"},
     ["liftRemoved"] = {msg = "Billyft %s togs bort.", type = "success"},
     ["liftOverlaps"] = {msg = "För nära en annan billyft för att placera en här.", type = "error"},
+    ["placeWorkingLift"] = {msg = "Släpp lyftens reglage innan du tar fram placeringsverktyget.", type = "error"},
+    ["placeInVehicle"] = {msg = "Kliv ur fordonet innan du tar fram placeringsverktyget.", type = "error"},
+    ["placeBusy"] = {msg = "Gör klart det du håller på med innan du tar fram placeringsverktyget.", type = "error"},
     ["unknownLiftKind"] = {msg = "Det finns ingen lyfttyp som heter %s. Typer: %s.", type = "error"},
 }
