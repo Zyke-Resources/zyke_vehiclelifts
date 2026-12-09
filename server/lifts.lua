@@ -619,9 +619,15 @@ function CreateLift(options, owner, placed)
     restore(lift)
     publish()
 
-    -- Carriages that stopped between two locks come down onto the one below
+    -- Carriages that stopped between two locks come down onto the one below. A car that came down onto its wheels
+    -- while the lift was gone missed its arrival, and is let go of now
     local goal = getRest(lastId, lift.travel)
-    if (goal < lift.travel - 0.001) then setMotion(lastId, goal) end
+
+    if (goal < lift.travel - 0.001) then
+        setMotion(lastId, goal)
+    else
+        arrive(lastId)
+    end
 
     return lastId
 end
