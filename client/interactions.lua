@@ -10,7 +10,7 @@ local idleInterval = 1000
 local collectors = {}
 ---@type table<string, LiftInteractionPoint> @ The points offered on the last pass, by id
 local offered = {}
----@type table<string, string> @ What each point's interaction was added with, by point id
+---@type table<string, {coords: vector3, reach: number, label: string}> @ What each point's interaction was added with, by point id
 local shown = {}
 local pedCoords = vec3(0.0, 0.0, 0.0)
 local running = false
@@ -92,10 +92,10 @@ local function refreshPoints()
 
     -- An interaction is only added again when what it shows changed, so a shown point keeps animating
     for pointId, point in pairs(offered) do
-        local signature = ("%.2f|%.2f|%.2f|%s|%s"):format(point.coords.x, point.coords.y, point.coords.z, point.reach, point.label)
+        local was = shown[pointId]
 
-        if (shown[pointId] ~= signature) then
-            shown[pointId] = signature
+        if (not was or was.coords ~= point.coords or was.reach ~= point.reach or was.label ~= point.label) then
+            shown[pointId] = {coords = point.coords, reach = point.reach, label = point.label}
 
             addInteraction(point)
         end

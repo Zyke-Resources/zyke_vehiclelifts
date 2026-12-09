@@ -28,12 +28,14 @@ end
 
 local update
 
--- Poses a car every frame for as long as its carriages travel or its trim eases, if this client owns it
+-- Poses a car every frame for as long as its carriages travel or its trim eases, if this client owns it. The
+-- record is the one update keeps, as decoding the bag every frame makes garbage; a change of the bag updates it
+-- the frame after, as soon as the bag can be read, and one that clears it stops the tracking
 ---@param netId NetId
 ---@param entry LiftTrackedCar
 local function ease(netId, entry)
     while (tracked[netId] == entry) do
-        local car = getCar(netId)
+        local car = entry.car
         local vehicle = Z.network.getEntity(netId)
         if (not car or not vehicle) then break end
 
@@ -163,10 +165,13 @@ RegisterNetEvent("zyke_vehiclelifts:SnapLiftCar", function(netId, coords, rotati
     SetEntityVelocity(vehicle, 0.0, 0.0, 0.0)
 end)
 
+-- Read by the bag's name, as Entity(vehicle).state makes a new proxy on every read. Only a networked car carries it
 ---@param vehicle integer
 ---@return LiftCar? car @ The car's record on a lift's pads, read-only
 local function getVehicleCar(vehicle)
-    return Entity(vehicle).state.zykeVehicleLift
+    if (not NetworkGetEntityIsNetworked(vehicle)) then return nil end
+
+    return getCar(NetworkGetNetworkIdFromEntity(vehicle))
 end
 
 exports("GetVehicleLift", getVehicleCar)
@@ -207,6 +212,6 @@ CreateThread(function()
     -- Bags set before the resource started fire no handler
     for _, vehicle in ipairs(GetGamePool("CVehicle")) do
         local netId = Z.network.getNetId(vehicle)
-        if (netId and Entity(vehicle).state.zykeVehicleLift) then track(netId) end
+        if (netId and getCar(netId)) then track(netId) end
     end
 end)

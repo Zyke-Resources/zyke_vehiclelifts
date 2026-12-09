@@ -395,6 +395,37 @@ local function findCarBetween(lift)
     return entity
 end
 
+---@type table<integer, {vehicle?: integer, points: table<integer, LiftInteractionPoint>}> @ Both carriages' points of each lift and the car they were last offered for, kept so a pass makes none
+local armsPoints = {}
+
+---@param liftId integer
+---@return {vehicle?: integer, points: table<integer, LiftInteractionPoint>} entry
+local function getArmsPoints(liftId)
+    local entry = armsPoints[liftId]
+    if (entry) then return entry end
+
+    entry = {points = {}}
+
+    for across = -1, 1, 2 do
+        entry.points[across] = {
+            id = ("arms:%d:%d"):format(liftId, across),
+            ---@return boolean canInteract
+            canInteract = function()
+                local vehicle = entry.vehicle
+
+                return vehicle ~= nil and DoesEntityExist(vehicle) and getLiftFor(vehicle) == liftId and not IsPlayerBusy(vehicle)
+            end,
+            onSelect = function()
+                setArms(entry.vehicle)
+            end,
+        }
+    end
+
+    armsPoints[liftId] = entry
+
+    return entry
+end
+
 -- Both carriages of every lift near the player that a car stands between the posts of, see
 -- client/interactions.lua
 ---@param add fun(point: LiftInteractionPoint)
@@ -408,20 +439,18 @@ RegisterLiftInteractionPoints(function(add, pedCoords)
         local vehicle = lift.kind == "twopost" and GetLiftTravelNow(lift) <= 0.001 and findCarBetween(lift)
 
         if (vehicle and getLiftFor(vehicle) == liftId and not IsPlayerBusy(vehicle)) then
+            local entry = getArmsPoints(liftId)
+
+            entry.vehicle = vehicle
+
             for across = -1, 1, 2 do
-                add({
-                    id = ("arms:%d:%d"):format(liftId, across),
-                    coords = GetLiftWorld(lift, vec3(across * TwoPost.getPivot(1).x, 0.0, pointHeight)),
-                    reach = armsReach,
-                    label = T("target:setLiftArms"),
-                    ---@return boolean canInteract
-                    canInteract = function()
-                        return DoesEntityExist(vehicle) and getLiftFor(vehicle) == liftId and not IsPlayerBusy(vehicle)
-                    end,
-                    onSelect = function()
-                        setArms(vehicle)
-                    end,
-                })
+                local point = entry.points[across]
+
+                point.coords = GetLiftWorld(lift, vec3(across * TwoPost.getPivot(1).x, 0.0, pointHeight))
+                point.reach = armsReach
+                point.label = T("target:setLiftArms")
+
+                add(point)
             end
         end
     end

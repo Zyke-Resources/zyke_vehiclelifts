@@ -38,6 +38,14 @@ local held = {}
 local streaming = false
 local working = false
 
+-- Filled in place, so a pass or a travelling lift's frame makes no garbage
+---@type integer[] @ Filled again by every GetShownLiftsNear, whose callers use it before the next
+local nearLifts = {}
+---@type table<integer, LiftInteractionPoint> @ The power unit point of each lift
+local powerPoints = {}
+---@type table<integer, {netId?: NetId, car?: LiftCar, pads: LiftPads, pieces: LiftPiece[]}> @ What each shown lift was drawn with last
+local drawn = {}
+
 ---@param liftId integer
 ---@return ZykeVehicleLift? lift
 function GetLift(liftId)
@@ -64,28 +72,45 @@ function GetLiftTravelNow(lift)
     return GetLiftTravel(lift, ServerClock.timer())
 end
 
--- The car the arms were set under, read by its net id, while it is up on the pads
+-- The car the arms were set under, read by its net id, while it is up on the pads. The bag is decoded only when
+-- asked fresh or the lift's car changed, as a travelling lift is drawn every frame and the record only changes
+-- with its bag, which redraws the lift fresh, see client/cars.lua
 ---@param lift ZykeVehicleLift
+---@param last {netId?: NetId, car?: LiftCar, pads: LiftPads, pieces: LiftPiece[]}
+---@param fresh? boolean
 ---@return LiftPads? pads
-local function getPads(lift)
-    local car = lift.netId and GetStateBagValue(("entity:%d"):format(lift.netId), "zykeVehicleLift")
+local function getPads(lift, last, fresh)
+    if (fresh or last.netId ~= lift.netId) then
+        last.netId = lift.netId
+        last.car = lift.netId and GetStateBagValue(("entity:%d"):format(lift.netId), "zykeVehicleLift") or nil
+    end
+
+    local car = last.car
     if (not car or car.liftId ~= lift.id) then return nil end
 
-    return LiftSets[lift.kind].pads(lift, car, ServerClock.timer())
+    return LiftSets[lift.kind].pads(lift, car, ServerClock.timer(), last.pads)
 end
 
 -- Puts every prop of a lift where its state has it now
 ---@param liftId integer
+---@param fresh? boolean @ The car on the pads is read from its bag again
 ---@return boolean moving @ The carriages travel, or the car on the pads eases to a trim
-local function draw(liftId)
+local function draw(liftId, fresh)
     local entry, lift = shown[liftId], lifts[liftId]
     if (not entry or not lift) then return false end
 
+    local last = drawn[liftId]
+
+    if (not last) then
+        last = {pads = {yaw = 0.0, winds = {}, moving = false}, pieces = {}}
+        drawn[liftId] = last
+    end
+
     local travel, moving = GetLiftTravelNow(lift)
     local lowering = moving and lift.goal < lift.travel
-    local pads = getPads(lift)
+    local pads = getPads(lift, last, fresh)
 
-    for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, held[liftId] or lift.arms, pads, lowering)) do
+    for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, held[liftId] or lift.arms, pads, lowering, last.pieces)) do
         local entity = entry.entities[piece.key]
 
         if (entity) then
@@ -171,7 +196,7 @@ local function spawn(liftId)
 
     shown[liftId] = {entities = entities, following = false}
 
-    if (draw(liftId)) then follow(liftId) end
+    if (draw(liftId, true)) then follow(liftId) end
 
     return true
 end
@@ -182,6 +207,8 @@ local function despawn(liftId)
     if (not entry) then return end
 
     shown[liftId] = nil
+    powerPoints[liftId] = nil
+    drawn[liftId] = nil
 
     ClearLiftSoundIgnores(liftId)
 
@@ -200,10 +227,12 @@ local function stream()
     end)
 
     CreateThread(function()
+        -- zyke_lib keeps the player's bucket in their state, read by its name as LocalPlayer.state makes a new proxy
+        local playerBag = ("player:%d"):format(GetPlayerServerId(PlayerId()))
+
         while (next(lifts)) do
             local coords = GetEntityCoords(PlayerPedId())
-            -- zyke_lib keeps the player's bucket in their state
-            local bucket = LocalPlayer.state.routingBucket or 0
+            local bucket = GetStateBagValue(playerBag, "routingBucket") or 0
 
             for liftId, lift in pairs(lifts) do
                 local here = lift.bucket == nil or lift.bucket == bucket
@@ -243,7 +272,7 @@ local function setLifts(value)
     end
 
     for liftId in pairs(shown) do
-        if (draw(liftId)) then follow(liftId) end
+        if (draw(liftId, true)) then follow(liftId) end
     end
 
     if (next(lifts)) then stream() end
@@ -252,7 +281,7 @@ end
 -- The car on a lift's pads changed its record, which the pads follow
 ---@param liftId integer
 function RedrawLift(liftId)
-    if (draw(liftId)) then follow(liftId) end
+    if (draw(liftId, true)) then follow(liftId) end
 end
 
 -- The arm bench on this client draws the arms it moves before the server has them
@@ -283,17 +312,26 @@ function FindLiftUnder(vehicle)
     return best
 end
 
+-- The list is filled again on every call, so a caller reads it before calling again
 ---@param coords vector3
 ---@return integer[] liftIds @ The lifts this client stands props for that are near enough to mark their interaction points
 function GetShownLiftsNear(coords)
-    local liftIds = {}
+    local count = 0
 
     for liftId in pairs(shown) do
         local lift = lifts[liftId]
-        if (lift and #(coords - lift.coords) <= pointRange) then liftIds[#liftIds + 1] = liftId end
+
+        if (lift and #(coords - lift.coords) <= pointRange) then
+            count += 1
+            nearLifts[count] = liftId
+        end
     end
 
-    return liftIds
+    for i = #nearLifts, count + 1, -1 do
+        nearLifts[i] = nil
+    end
+
+    return nearLifts
 end
 
 ---@param entity integer
@@ -489,20 +527,30 @@ RegisterLiftInteractionPoints(function(add, pedCoords)
     for i = 1, #liftIds do
         local liftId = liftIds[i]
         local lift = lifts[liftId]
+        local point = powerPoints[liftId]
 
-        add({
-            id = "power:" .. liftId,
-            coords = GetLiftWorld(lift, LiftKinds[lift.kind].powerAt),
-            reach = powerReach,
-            label = T("target:workLift"),
-            ---@return boolean canInteract
-            canInteract = function()
-                return shown[liftId] ~= nil and not IsPlayerBusy()
-            end,
-            onSelect = function()
-                workLift(liftId)
-            end,
-        })
+        if (not point) then
+            point = {
+                id = "power:" .. liftId,
+                coords = lift.coords,
+                reach = powerReach,
+                label = "",
+                ---@return boolean canInteract
+                canInteract = function()
+                    return shown[liftId] ~= nil and not IsPlayerBusy()
+                end,
+                onSelect = function()
+                    workLift(liftId)
+                end,
+            }
+            powerPoints[liftId] = point
+        end
+
+        point.coords = GetLiftWorld(lift, LiftKinds[lift.kind].powerAt)
+        point.reach = powerReach
+        point.label = T("target:workLift")
+
+        add(point)
     end
 end)
 

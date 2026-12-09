@@ -42,15 +42,30 @@ local releaseOpen = 40.0
 -- How far from the middle a car may stand to count as between the posts, across and along
 local between = vec2(TwoPost.postX - 0.5, 2.0)
 
+local postKeys, carriageKeys = {"post1", "post2"}, {"carriage1", "carriage2"}
+local armKeys, extKeys, padKeys = {"arm1", "arm2", "arm3", "arm4"}, {"ext1", "ext2", "ext3", "ext4"}, {"pad1", "pad2", "pad3", "pad4"}
+
 -- The car on a lift's pads as the pads are drawn: the way it faces, and how far each pad is wound up
--- to meet its sill as the car stands now, trimmed or not
+-- to meet its sill as the car stands now, trimmed or not. Filled into kept, whose winds are only worked out
+-- again for another record or a rotation the trim moved, as a travelling lift asks every frame
 ---@param lift ZykeVehicleLift
 ---@param car LiftCar
 ---@param now? integer @ Milliseconds on the server's game timer
+---@param kept? LiftPads @ The table the lift was drawn with last
 ---@return LiftPads? pads @ Nil for a car its arms do not reach
-function TwoPostSet.pads(lift, car, now)
+function TwoPostSet.pads(lift, car, now, kept)
     local _, rotation, moving = GetLiftCarPose(car, now)
+    local pads = kept or {yaw = 0.0, winds = {}, moving = false}
+
+    pads.yaw = car.rotation.z - lift.heading
+    pads.moving = moving
+
+    if (pads.car == car and pads.lift == lift and pads.rotation == rotation) then return pads.reached and pads or nil end
+
+    pads.car, pads.lift, pads.rotation = car, lift, rotation
+
     local corners = TwoPost.getCorners(lift, {coords = car.coords, rotation = rotation, points = car.points})
+    pads.reached = corners ~= nil
     if (not corners) then return nil end
 
     local lowest = math.huge
@@ -59,30 +74,49 @@ function TwoPostSet.pads(lift, car, now)
         lowest = math.min(lowest, corners[arm].z)
     end
 
-    local winds = {}
-
     for arm = 1, TwoPost.arms do
-        winds[arm] = math.min(windMost, corners[arm].z - lowest)
+        pads.winds[arm] = math.min(windMost, corners[arm].z - lowest)
     end
 
-    return {yaw = car.rotation.z - lift.heading, winds = winds, moving = moving}
+    return pads
+end
+
+---@param pieces LiftPiece[]
+---@param count integer @ The pieces filled so far
+---@param key string
+---@param model string
+---@param at vector3
+---@param yaw number
+---@param pitch? number
+---@param roll? number
+---@return integer count
+local function put(pieces, count, key, model, at, yaw, pitch, roll)
+    count += 1
+
+    local piece = pieces[count] or {}
+    piece.key, piece.model, piece.at, piece.yaw, piece.pitch, piece.roll = key, model, at, yaw, pitch, roll
+    pieces[count] = piece
+
+    return count
 end
 
 ---@param travel number @ Metres the carriages stand up
 ---@param arms LiftArm[]
 ---@param pads? LiftPads @ The car on the pads, nil for none
 ---@param lowering boolean @ The carriages are on their way down
+---@param out? LiftPiece[] @ Filled in place, as a travelling lift is drawn every frame
 ---@return LiftPiece[] pieces
-function TwoPostSet.pieces(travel, arms, pads, lowering)
+function TwoPostSet.pieces(travel, arms, pads, lowering, out)
     local models = TwoPostSet.models
-    local pieces = {}
+    local pieces = out or {}
+    local count = 0
 
     for post = 1, 2 do
         local side = post == 1 and 1.0 or -1.0
         local yaw = post == 1 and 0.0 or 180.0
 
-        pieces[#pieces + 1] = {key = "post" .. post, model = models.post, at = vec3(side * TwoPost.postX, 0.0, 0.0), yaw = yaw}
-        pieces[#pieces + 1] = {key = "carriage" .. post, model = models.carriage, at = vec3(side * TwoPost.postX, 0.0, travel), yaw = yaw}
+        count = put(pieces, count, postKeys[post], models.post, vec3(side * TwoPost.postX, 0.0, 0.0), yaw)
+        count = put(pieces, count, carriageKeys[post], models.carriage, vec3(side * TwoPost.postX, 0.0, travel), yaw)
     end
 
     for arm = 1, TwoPost.arms do
@@ -94,15 +128,19 @@ function TwoPostSet.pieces(travel, arms, pads, lowering)
         local top = travel + TwoPost.armTop
         local wind = pads and pose.seated and pads.winds[arm] or 0.0
 
-        pieces[#pieces + 1] = {key = "arm" .. arm, model = models.arm, at = vec3(pivot.x, pivot.y, top), yaw = yaw}
-        pieces[#pieces + 1] = {key = "ext" .. arm, model = models.ext, at = vec3(pad.x, pad.y, top - extDrop), yaw = yaw}
-        pieces[#pieces + 1] = {key = "pad" .. arm, model = models.pad, at = vec3(pad.x, pad.y, top + socketRise + wind), yaw = pads and pads.yaw or yaw}
+        count = put(pieces, count, armKeys[arm], models.arm, vec3(pivot.x, pivot.y, top), yaw)
+        count = put(pieces, count, extKeys[arm], models.ext, vec3(pad.x, pad.y, top - extDrop), yaw)
+        count = put(pieces, count, padKeys[arm], models.pad, vec3(pad.x, pad.y, top + socketRise + wind), pads and pads.yaw or yaw)
     end
 
-    pieces[#pieces + 1] = {key = "plate", model = models.plate, at = vec3(0.0, 0.0, 0.0), yaw = 0.0}
-    pieces[#pieces + 1] = {key = "power", model = models.power, at = powerAt, yaw = 0.0}
-    pieces[#pieces + 1] = {key = "handle", model = models.handle, at = powerAt + handleAt, yaw = 0.0, roll = lowering and handleOpen or 0.0}
-    pieces[#pieces + 1] = {key = "release", model = models.release, at = powerAt + releaseAt, yaw = 0.0, pitch = lowering and releaseOpen or 0.0}
+    count = put(pieces, count, "plate", models.plate, vec3(0.0, 0.0, 0.0), 0.0)
+    count = put(pieces, count, "power", models.power, powerAt, 0.0)
+    count = put(pieces, count, "handle", models.handle, powerAt + handleAt, 0.0, nil, lowering and handleOpen or 0.0)
+    count = put(pieces, count, "release", models.release, powerAt + releaseAt, 0.0, lowering and releaseOpen or 0.0)
+
+    for i = #pieces, count + 1, -1 do
+        pieces[i] = nil
+    end
 
     return pieces
 end
