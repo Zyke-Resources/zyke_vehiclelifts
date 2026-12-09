@@ -176,6 +176,7 @@
 ---@field yaw number @ Degrees the car is turned from the lift, which the pads' slots follow
 ---@field winds number[] @ Metres each pad is wound up to meet its sill
 ---@field moving boolean @ The carriages travel or the car eases to a trim
+---@field rotation? vector3 @ The car's rotation the winds were worked out for
 
 ---@class LiftPiece @ One prop of a lift and where it stands
 ---@field key string @ Which of the lift's props it is, as "arm3"
@@ -185,6 +186,7 @@
 ---@field pitch? number @ Degrees it is turned about its own X
 ---@field roll? number @ Degrees it is turned about its own Y
 ---@field on? string @ The key of the piece it rides on, drawn attached to it
+---@field rise? number @ Metres it stands above the carriages' travel, for a piece that goes up and down with them
 
 ---@class ShownLift @ A lift this client stands props for
 ---@field entities table<string, integer> @ By the key of each piece
@@ -206,6 +208,10 @@
 ---@field pieces LiftPiece[]
 ---@field placed table<string, LiftPlaced> @ By the key of each piece
 ---@field byKey table<string, LiftPiece> @ The pieces of the last draw, by key
+---@field lift? ZykeVehicleLift @ The state the pieces were last worked out for, which a new height alone does not change
+---@field arms? LiftArm[]
+---@field rotation? vector3 | false @ The car's on the pads, false for no car on them
+---@field lowering? boolean
 
 ---@class LiftTrackedCar @ A car on a lift as this client poses it
 ---@field easing boolean @ Its carriages travel or its trim eases, and its pose is followed every frame

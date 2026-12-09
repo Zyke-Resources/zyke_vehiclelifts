@@ -143,7 +143,25 @@ local function place(entity, lift, piece, placed)
     placed.pitch, placed.roll, placed.yaw = pitch, roll, yaw
 end
 
--- Puts every prop of a lift where its state has it now
+-- Moves the pieces that go up and down with the carriages to a new height, and sets only the carriages again, as
+-- everything on them rides attached. For a lift whose pieces were worked out for all but the height it stands at now
+---@param entry ShownLift
+---@param lift ZykeVehicleLift
+---@param last LiftDrawn
+---@param travel number
+local function raise(entry, lift, last, travel)
+    for _, piece in ipairs(last.pieces) do
+        if (piece.rise) then
+            piece.at = vec3(piece.at.x, piece.at.y, travel + piece.rise)
+
+            local entity = entry.entities[piece.key]
+            if (entity and not piece.on) then place(entity, lift, piece, last.placed[piece.key]) end
+        end
+    end
+end
+
+-- Puts every prop of a lift where its state has it now. While only the carriages' height changes, as through most of
+-- a travel, the pieces are not worked out again
 ---@param liftId integer
 ---@param fresh? boolean @ The car on the pads is read from its bag again
 ---@return boolean moving @ The carriages travel, or the car on the pads eases to a trim
@@ -162,8 +180,20 @@ local function draw(liftId, fresh)
     local travel, moving = GetLiftTravel(lift, now)
     local lowering = moving and lift.goal < lift.travel
     local pads = getPads(lift, last, fresh, now)
+    local arms = held[liftId] or lift.arms
+    local rotation = pads and pads.rotation or false
 
-    for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, held[liftId] or lift.arms, pads, lowering, last.pieces)) do
+    entry.travel = travel
+
+    if (not fresh and last.lift == lift and last.arms == arms and last.rotation == rotation and last.lowering == lowering) then
+        raise(entry, lift, last, travel)
+
+        return moving or (pads ~= nil and pads.moving)
+    end
+
+    last.lift, last.arms, last.rotation, last.lowering = lift, arms, rotation, lowering
+
+    for _, piece in ipairs(LiftSets[lift.kind].pieces(travel, arms, pads, lowering, last.pieces)) do
         local entity = entry.entities[piece.key]
         local parent = piece.on and entry.entities[piece.on]
 
@@ -184,8 +214,6 @@ local function draw(liftId, fresh)
             end
         end
     end
-
-    entry.travel = travel
 
     return moving or (pads ~= nil and pads.moving)
 end
@@ -353,6 +381,10 @@ end
 ---@param arms? LiftArm[] @ Nil to draw the lift's own again
 function SetLiftArmsHeld(liftId, arms)
     held[liftId] = arms
+
+    -- The bench moves the arms in the same table, so the pieces are worked out again
+    local last = drawn[liftId]
+    if (last) then last.arms = nil end
 
     draw(liftId)
 end
